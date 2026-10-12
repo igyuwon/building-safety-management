@@ -1,0 +1,107 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프 정상입니다",
+        "ts": 3.55,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음 이상 없습니다",
+        "ts": 3.55,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "1번 랙 온도 정상입니다",
+        "ts": 3.55,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상입니다",
+        "ts": 3.55,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수 없습니다",
+        "ts": 3.55,
+        "source": "rule"
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 18.37,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 18.37,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 18.37,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 18.37,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 18.37,
+        "source": "rule"
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "OK",
+        "raw": "중앙 램프 정상입니다",
+        "ts": 34.15,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음 이상 없습니다",
+        "ts": 34.15,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "3번 랙 온도 정상입니다",
+        "ts": 34.15,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상입니다",
+        "ts": 34.15,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수 없습니다",
+        "ts": 34.15,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [],
+  "stats": {
+    "total": 15,
+    "filled": 15,
+    "fill_rate": 1.0,
+    "flagged": []
+  }
+}

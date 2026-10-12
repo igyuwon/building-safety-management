@@ -1,0 +1,104 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프 정상",
+        "ts": 36.4,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 27.37,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상",
+        "ts": 36.4,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 31.48,
+        "source": "rule"
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "OK",
+        "raw": "정원 램프",
+        "ts": 42.76,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 42.76,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 54.52,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 42.76,
+        "source": "rule"
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "OK",
+        "raw": "정원 램프",
+        "ts": 65.32,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 58.09,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상입니다",
+        "ts": 70.36,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 65.32,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [],
+  "stats": {
+    "total": 15,
+    "filled": 12,
+    "fill_rate": 0.8,
+    "flagged": []
+  }
+}

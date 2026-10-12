@@ -1,0 +1,50 @@
+form_id: server_room_daily_v2
+title: 서버실 일일 점검 일지
+zones: [rack_1, rack_2, rack_3, rack_4]
+zone_labels:
+  rack_1: 1번 랙
+  rack_2: 2번 랙
+  rack_3: 3번 랙
+  rack_4: 4번 랙
+# 발화에서 구역을 판정하는 키워드. 미지정 발화는 직전 구역을 유지한다.
+zone_aliases:
+  rack_1: ["1번", "일번", "첫번째", "첫 번째"]
+  rack_2: ["2번", "이번 랙", "두번째", "두 번째"]
+  rack_3: ["3번", "삼번", "세번째", "세 번째"]
+  rack_4: ["4번", "사번", "네번째", "네 번째", "아래", "하단"]
+
+# 아래 표현이 나오면 상태 어간 매칭보다 우선해 OK 로 판정한다.
+# "팬 소음 이상 없습니다" 를 '이상'만 보고 NG 로 넣는 사고를 막는다.
+negations: ["이상없", "이상 없", "문제없", "문제 없", "특이사항없", "특이사항 없", "이상은 없"]
+
+items:
+  - key: power_led
+    label: 전원 LED
+    aliases: [전원, 램프, LED, 엘이디, 표시등, 불]
+    # 어미 변화를 흡수하기 위해 어간으로 적는다 ("높습니다" → "높")
+    states: {정상: OK, 점멸: WARN, 소등: NG, 꺼: NG, 안 들어: NG, 이상: NG}
+  - key: fan_noise
+    label: 팬 소음
+    aliases: [팬, 펜, 팬소음, 소음, 소리]
+    states: {정상: OK, 큼: WARN, 시끄: WARN, 이상: NG}
+  - key: rack_temp
+    label: 발열 상태
+    aliases: [온도, 발열, 뜨겁, 열]
+    states: {정상: OK, 높: WARN, 뜨겁: WARN, 이상: NG}
+  - key: cable
+    label: 케이블 정리
+    aliases: [케이블, 배선, 선정리, 선 정리]
+    states: {정상: OK, 불량: NG, 엉: NG, 이상: NG}
+  - key: leak
+    label: 누수 · 결로
+    aliases: [누수, 결로, 물, 습기]
+    states: {없: OK, 정상: OK, 있: NG, 젖: NG}
+
+# 발화 없이 시스템이 채우는 란
+auto_fields:
+  - key: video_anomaly
+    label: 영상 이상 유무
+    source: out/json/video_audit.json
+  - key: audio_anomaly
+    label: 음향 이상 유무
+    source: out/json/audio_events.json

@@ -1,0 +1,123 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "NG",
+        "raw": "전원 램프",
+        "ts": 8.68,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "NG",
+        "raw": "팬 소음",
+        "ts": 8.68,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 8.68,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 8.68,
+        "source": "rule"
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 20.23,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 20.23,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 20.23,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 20.23,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 20.23,
+        "source": "rule"
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프 정상입니다",
+        "ts": 44.08,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 38.38,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "NG",
+        "raw": "온도",
+        "ts": 20.23,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상입니다",
+        "ts": 44.08,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "NG",
+        "raw": "누수",
+        "ts": 38.38,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [],
+  "stats": {
+    "total": 15,
+    "filled": 14,
+    "fill_rate": 0.933,
+    "flagged": [
+      [
+        "rack_1",
+        "power_led"
+      ],
+      [
+        "rack_1",
+        "fan_noise"
+      ],
+      [
+        "rack_3",
+        "rack_temp"
+      ],
+      [
+        "rack_3",
+        "leak"
+      ]
+    ]
+  }
+}

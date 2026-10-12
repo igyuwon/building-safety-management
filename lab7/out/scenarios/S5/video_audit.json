@@ -1,0 +1,20 @@
+{
+  "duration_sec": 82.8,
+  "analyzed_from_sec": 8.0,
+  "events": [
+    {
+      "zone": "rack_3",
+      "label": "3번 랙",
+      "type": "change",
+      "t": 53.1,
+      "at": "00:00:53",
+      "ratio": 0.0248,
+      "crop": "rack_3_53s.jpg"
+    }
+  ],
+  "zone_summary": {
+    "rack_1": "이상 없음",
+    "rack_2": "이상 없음",
+    "rack_3": "이상 1건"
+  }
+}

@@ -1,0 +1,4 @@
+frame,time_sec,track_id,direction,cumulative_count
+438,14.6,2,A->B,1
+1174,39.14,9,A->B,2
+1870,62.34,11,A->B,3

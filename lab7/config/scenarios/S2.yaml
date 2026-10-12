@@ -1,0 +1,43 @@
+# data/raw/GT.yaml 의 S2 시나리오를 script.yaml 형식으로 변환.
+# 원본에 타임스탬프가 없어 utterances 는 발화 순서만 보존한다(시각 정보 없음).
+
+recording: S2.mp4
+note: |
+  시나리오 S2 — 일부 항목이 발화되지 않음(1번 랙: 누수 미언급, 3번 랙: 전원 램프 미언급).
+  말하지 않은 항목은 expected 에 넣지 않는다 — UNFILLED 로 남는 게 정답이다.
+
+utterances:
+  - { text: "1번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "2번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "3번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "케이블 정리 정상입니다" }
+
+expected:
+  rack_1:
+    rack_temp: OK
+    fan_noise: OK
+    power_led: OK
+    cable: OK
+  rack_2:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_3:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    cable: OK

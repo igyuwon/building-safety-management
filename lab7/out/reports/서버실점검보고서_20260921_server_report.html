@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서버실 일일 점검 보고서 2026-09-21</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:#ECEFF1; color:#212121;
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif; font-size:13px; line-height:1.55; }
+.page { width:210mm; min-height:297mm; margin:24px auto; background:#fff; padding:18mm 16mm;
+  box-shadow:0 2px 14px rgba(0,0,0,.12); }
+
+.head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px;
+  border-bottom:3px solid #00897B; padding-bottom:12px; }
+.kicker { font-size:11px; letter-spacing:.14em; color:#00897B; font-weight:700; }
+h1 { font-size:26px; margin:4px 0 6px; letter-spacing:-.02em; }
+.docid { font-size:11.5px; color:#78909C; }
+.approval { border-collapse:collapse; flex:0 0 auto; }
+.approval th, .approval td { border:1px solid #B0BEC5; text-align:center; font-weight:400; }
+.approval th { background:#F7F9FA; font-size:11px; color:#546E7A; padding:3px 12px; }
+.approval .side { width:22px; background:#ECEFF1; font-size:11px; color:#37474F; letter-spacing:.3em; }
+.approval td { height:46px; width:74px; vertical-align:bottom; padding:0 4px 4px; font-size:11px; color:#90A4AE; }
+.approval td.signed { color:#00695C; font-weight:700; font-size:12px; }
+.approval td small { display:block; color:#90A4AE; font-weight:400; font-size:10px; }
+
+h2 { font-size:14.5px; margin:26px 0 8px; padding-left:9px; border-left:4px solid #00897B; }
+table.grid { border-collapse:collapse; width:100%; }
+table.grid th, table.grid td { border:1px solid #CFD8DC; padding:6px 9px; }
+table.grid thead th { background:#00897B; color:#fff; font-size:12px; font-weight:700; }
+table.grid tbody th { background:#F1F5F6; width:110px; text-align:left; color:#37474F; font-weight:700; }
+td.center, th.center { text-align:center; }
+table.grid td.nowrap { white-space:nowrap; }
+td.zone { background:#F7F9FA; font-weight:700; text-align:center; width:74px; }
+td.st { text-align:center; font-weight:700; width:60px; }
+.st.ok { color:#00897B; } .st.warn { color:#EF6C00; }
+.st.ng { color:#D32F2F; background:#FFF5F5; } .st.unfilled { color:#90A4AE; }
+td.clock { text-align:center; color:#546E7A; width:78px; font-variant-numeric:tabular-nums; }
+td.raw { color:#546E7A; font-size:12px; }
+.llm { display:inline-block; margin-left:6px; padding:0 6px; border-radius:9px;
+  background:#EDE7F6; color:#5E35B1; font-size:10.5px; }
+.note { color:#90A4AE; font-size:11px; margin-top:2px; }
+.none { color:#607D8B; background:#F1F5F6; border:1px dashed #CFD8DC; border-radius:5px;
+  padding:10px 12px; margin:0; }
+
+.summary { display:flex; gap:10px; align-items:stretch; }
+.card { flex:1; border:1px solid #CFD8DC; border-radius:6px; padding:9px 4px; text-align:center; background:#F7F9FA; }
+.card b { display:block; font-size:22px; line-height:1.2; }
+.card span { font-size:11.5px; color:#607D8B; }
+.card.ok b { color:#00897B; } .card.warn b { color:#EF6C00; }
+.card.ng b { color:#D32F2F; } .card.unfilled b { color:#90A4AE; }
+.verdict { margin-top:10px; border-radius:6px; padding:11px 14px; font-weight:700; font-size:14px;
+  background:#E0F2F1; color:#00695C; border:1px solid #B2DFDB; }
+.verdict.ng { background:#FDECEA; color:#C62828; border-color:#F5C6C2; }
+.verdict.warn { background:#FFF4E5; color:#E65100; border-color:#FFE0B2; }
+.verdict.unfilled { background:#ECEFF1; color:#455A64; border-color:#CFD8DC; }
+.verdict span { display:block; font-weight:400; font-size:12px; margin-top:3px; opacity:.85; }
+
+.remark { border:1px solid #CFD8DC; border-radius:5px; min-height:70px; padding:10px 12px;
+  color:#B0BEC5; font-size:12px; }
+.sign { display:flex; gap:14px; margin-top:12px; }
+.sign div { flex:1; border-top:1px solid #90A4AE; padding-top:6px; font-size:12px; color:#37474F; }
+.sign small { display:block; color:#90A4AE; font-size:11px; margin-top:26px; }
+.disclaimer { margin-top:22px; border-top:1px dashed #CFD8DC; padding-top:10px;
+  color:#90A4AE; font-size:11px; line-height:1.7; }
+@media print {
+  body { background:#fff; }
+  .page { margin:0; box-shadow:none; width:auto; padding:12mm; }
+  h2 { break-after:avoid; } table { break-inside:auto; } tr { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <div>
+      <div class="kicker">INFRA OPERATION REPORT</div>
+      <h1>서버실 일일 점검 보고서</h1>
+      <div class="docid">문서번호 SRV-20260921-SERVER_REPORT · 양식 server_room_daily_v2 · 시나리오 server_report</div>
+    </div>
+    <table class="approval">
+      <tr><th class="side" rowspan="2">결재</th><th>점검자</th><th>확인자</th><th>승인자</th></tr>
+      <tr>
+        <td class="signed">김현우<small>09/21</small></td>
+        <td>(서명)</td><td>(서명)</td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>1. 점검 개요</h2>
+  <table class="grid">
+    <tr><th>점검 일시</th><td>2026-09-21 (월) 10:00</td>
+        <th>점검 구분</th><td>일일 정기 점검 (현장 순회 · 음성 보고)</td></tr>
+    <tr><th>점검 장소</th><td>본사 데이터센터 3층 A-Zone 서버실</td>
+        <th>점검 범위</th><td>3개 구역 × 5개 항목 = 총 15개</td></tr>
+    <tr><th>점검자</th><td>김현우 (인프라운영팀 주임)</td>
+        <th>확인자</th><td>박정수 (인프라운영팀 팀장)</td></tr>
+    <tr><th>점검 방법</th><td colspan="3">현장 순회 촬영 → 잡음 제거 → 음성인식(STT) → 규칙 기반 점검 항목 자동 분류</td></tr>
+    <tr><th>차기 점검</th><td colspan="3">2026-09-22 10:00 (일일 정기)</td></tr>
+  </table>
+
+  <h2>2. 점검 결과 요약</h2>
+  <div class="summary"><div class="card ok"><b>10</b><span>정상</span></div><div class="card warn"><b>1</b><span>주의</span></div><div class="card ng"><b>4</b><span>이상</span></div><div class="card unfilled"><b>0</b><span>미보고</span></div></div>
+  <div class="verdict ng">종합 판정 · 이상 4건 — 조치 필요
+    <span>총 15개 항목 중 정상 10 / 주의 1 / 이상 4 / 미보고 0</span>
+  </div>
+
+  <h2>3. 세부 점검 결과</h2>
+  <table class="grid">
+    <thead><tr><th style="width:74px">구역</th><th style="width:96px">점검 항목</th>
+      <th style="width:60px">상태</th><th style="width:78px">확인 시각</th><th>근거 보고 발화</th></tr></thead>
+    <tbody><tr><td rowspan="5" class="zone">1번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:37</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:34</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st warn">주의</td><td class="clock">09:59:32</td><td class="raw">1번 서버 온도 조금 높습니다</td></tr><tr><td>케이블 정리</td><td class="st ok">정상</td><td class="clock">09:59:39</td><td class="raw">케이블 정리 정상입니다</td></tr><tr><td>누수 · 결로</td><td class="st ok">정상</td><td class="clock">09:59:35</td><td class="raw">누수 이상 없습니다</td></tr><tr><td rowspan="5" class="zone">2번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:47</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ng">이상</td><td class="clock">09:59:44</td><td class="raw">팬 소음 이상 있습니다</td></tr><tr><td>발열 상태</td><td class="st ok">정상</td><td class="clock">09:59:42</td><td class="raw">2번 서버 온도 정상입니다</td></tr><tr><td>케이블 정리</td><td class="st ok">정상</td><td class="clock">09:59:49</td><td class="raw">케이블 정리 정상입니다</td></tr><tr><td>누수 · 결로</td><td class="st ng">이상</td><td class="clock">09:59:45</td><td class="raw">누수 있습니다</td></tr><tr><td rowspan="5" class="zone">3번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:56</td><td class="raw">조런램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:53</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st ng">이상</td><td class="clock">09:59:51</td><td class="raw">3번 서버 온도 이상 있습니다</td></tr><tr><td>케이블 정리</td><td class="st ng">이상</td><td class="clock">09:59:58</td><td class="raw">케이블 정리 이상 있습니다</td></tr><tr><td>누수 · 결로</td><td class="st ok">정상</td><td class="clock">09:59:55</td><td class="raw">누수 없습니다</td></tr></tbody>
+  </table>
+
+  <h2>4. 조치 요청 사항</h2>
+  <table class="grid"><thead><tr><th style="width:74px">구역</th><th style="width:96px">항목</th><th style="width:60px">상태</th><th>조치 필요 사항</th><th style="width:88px">담당</th><th style="width:82px">조치 기한</th></tr></thead><tbody><tr><td class="nowrap">1번 랙</td><td class="nowrap">발열 상태</td><td class="st warn">주의</td><td>공조 설정 온도 확인, 랙 전·후면 흡배기 차폐 여부 점검</td><td class="center">인프라운영팀</td><td class="center">3영업일 이내</td></tr><tr><td class="nowrap">2번 랙</td><td class="nowrap">팬 소음</td><td class="st ng">이상</td><td>팬 모듈 교체 검토, 랙 내부 온도 연동 감시 강화</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">2번 랙</td><td class="nowrap">누수 · 결로</td><td class="st ng">이상</td><td>누수 지점 차단, 시설팀 합동 점검 및 하부 장비 이설 검토</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">3번 랙</td><td class="nowrap">발열 상태</td><td class="st ng">이상</td><td>냉각 계통 긴급 점검, 고부하 장비 부하 분산 검토</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">3번 랙</td><td class="nowrap">케이블 정리</td><td class="st ng">이상</td><td>케이블 재정리 작업 요청, 흡기구 차폐 여부 확인</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr></tbody></table>
+
+  <h2>5. 확인 클립 (지난 24시간 첨부 증빙)</h2>
+  <table class="grid"><thead><tr><th style="width:80px">시각</th><th style="width:70px">구분</th><th>내용</th><th>파일</th></tr></thead><tbody><tr><td class="center">19:00</td><td>영상</td><td>서버실 출입 감지</td><td class="raw">data/raw/server_room_entry.mp4</td></tr><tr><td class="center">17:00</td><td>음향</td><td>서버실 이상 소음 감지</td><td class="raw">data/raw/server_room_noise.mp4</td></tr></tbody></table>
+
+  <h2>6. 특이사항 및 조치 계획</h2>
+  <div class="remark">(현장 기재란)</div>
+
+  <div class="sign">
+    <div>점검자 김현우 (인프라운영팀 주임)<small>(서명) ____________________</small></div>
+    <div>확인자 박정수 (인프라운영팀 팀장)<small>(서명) ____________________</small></div>
+    <div>승인자 이상민 (IT인프라실 실장)<small>(서명) ____________________</small></div>
+  </div>
+
+  <div class="disclaimer">
+    본 보고서는 현장 음성 점검 보고를 자동 전사(STT)·분류해 생성한 <b>초안</b>이며, 확인자 서명으로 확정됩니다.<br>
+    확인 시각은 점검 종료 시각(10:00)을 기준으로 각 항목의 보고 발화 위치를 환산한 추정값으로,
+    실제 발화 시각과 오차가 있을 수 있습니다.<br>
+    문서 생성 2026-09-21 10:48:18 · src/11_final_report.py
+  </div>
+
+</div>
+</body>
+</html>

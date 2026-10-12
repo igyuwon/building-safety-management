@@ -1,0 +1,30 @@
+[
+  {
+    "type": "fan_imbalance",
+    "gain_db": "-12",
+    "start": 10.07,
+    "end": 15.98,
+    "dur": 5.91
+  },
+  {
+    "type": "bearing_fault",
+    "gain_db": "-6",
+    "start": 19.9,
+    "end": 23.97,
+    "dur": 4.07
+  },
+  {
+    "type": "coil_whine",
+    "gain_db": "-6",
+    "start": 39.36,
+    "end": 44.45,
+    "dur": 5.09
+  },
+  {
+    "type": "airflow_whistle",
+    "gain_db": "0",
+    "start": 55.25,
+    "end": 61.0,
+    "dur": 5.76
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "duration_sec": 57.4,
+  "analyzed_from_sec": 8.0,
+  "events": [],
+  "zone_summary": {
+    "rack_1": "이상 없음",
+    "rack_2": "이상 없음",
+    "rack_3": "이상 없음"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "video": "data/data4.mp4",
+  "spots_file": "spots/data4.json",
+  "frames_processed": 152,
+  "total_spots": 2,
+  "occupied": 0,
+  "available": 2,
+  "spots": [
+    {
+      "id": "spot-1",
+      "occupied": false,
+      "occupied_fraction": 0.0
+    },
+    {
+      "id": "spot-3",
+      "occupied": false,
+      "occupied_fraction": 0.0
+    }
+  ]
+}

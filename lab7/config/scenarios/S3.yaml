@@ -1,0 +1,47 @@
+# data/raw/GT.yaml 의 S3 시나리오를 script.yaml 형식으로 변환.
+# 원본에 타임스탬프가 없어 utterances 는 발화 순서만 보존한다(시각 정보 없음).
+
+recording: S3.mp4
+note: |
+  시나리오 S3 — 전 항목 정상이지만 랙마다 항목을 말하는 순서가 뒤섞여 있다.
+  "구역 → 항목 → 상태" 순서를 안 지켜도 규칙 매칭이 되는지 보는 케이스.
+
+utterances:
+  - { text: "1번 랙" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "온도 정상입니다" }
+  - { text: "누수 없습니다" }
+  - { text: "2번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "3번 랙" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "온도 정상입니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+
+expected:
+  rack_1:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_2:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_3:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK

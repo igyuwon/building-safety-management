@@ -1,0 +1,57 @@
+{
+  "source": "IMG_1298.mp4",
+  "frame_size": [
+    1080,
+    1920
+  ],
+  "orientation": "portrait",
+  "warmup_sec": 8.0,
+  "sample_fps": 2.0,
+  "global_motion_gate": 0.0213,
+  "zones": {
+    "rack_1": {
+      "label": "1번 랙",
+      "box": [
+        100,
+        730,
+        375,
+        1250
+      ],
+      "shelf": "upper",
+      "diff_thr": 0.015
+    },
+    "rack_2": {
+      "label": "2번 랙",
+      "box": [
+        380,
+        650,
+        720,
+        1250
+      ],
+      "shelf": "upper",
+      "diff_thr": 0.015
+    },
+    "rack_3": {
+      "label": "3번 랙",
+      "box": [
+        730,
+        730,
+        960,
+        1250
+      ],
+      "shelf": "upper",
+      "diff_thr": 0.015
+    },
+    "rack_4": {
+      "label": "4번 랙",
+      "box": [
+        60,
+        1290,
+        1000,
+        1780
+      ],
+      "shelf": "lower",
+      "diff_thr": 0.0523
+    }
+  }
+}

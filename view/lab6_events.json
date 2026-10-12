@@ -1,0 +1,77 @@
+[
+  {
+    "video": "2층긴복도_박스떨굼.mp4",
+    "event_id": 2,
+    "time_sec": 31.97,
+    "landed_sec": 34.37,
+    "label": "cardboard box",
+    "confidence": 0.91,
+    "bbox": [
+      618.8,
+      792.0,
+      702.5,
+      872.1
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "2층긴복도_박스떨굼.mp4",
+    "event_id": 2,
+    "time_sec": 70.97,
+    "landed_sec": null,
+    "label": "cardboard box",
+    "confidence": 0.82,
+    "bbox": [
+      611.5,
+      775.6,
+      698.3,
+      869.2
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "2층긴복도_박스떨굼.mp4",
+    "event_id": 3,
+    "time_sec": 70.97,
+    "landed_sec": null,
+    "label": "box",
+    "confidence": 0.81,
+    "bbox": [
+      610.8,
+      775.2,
+      698.2,
+      869.3
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "옥상정원_페트병떨굼.mp4",
+    "event_id": 7,
+    "time_sec": 32.97,
+    "landed_sec": 33.37,
+    "label": "plastic bottle",
+    "confidence": 0.88,
+    "bbox": [
+      395.5,
+      767.6,
+      520.4,
+      837.8
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "옥상정원_페트병떨굼.mp4",
+    "event_id": 7,
+    "time_sec": 67.5,
+    "landed_sec": null,
+    "label": "plastic bottle",
+    "confidence": 0.64,
+    "bbox": [
+      395.3,
+      765.1,
+      521.8,
+      837.8
+    ],
+    "status": "CLEANED_UP"
+  }
+]

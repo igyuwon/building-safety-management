@@ -1,0 +1,28 @@
+[
+  {
+    "attacker": 139,
+    "target": 131,
+    "start_frame": 4844,
+    "end_frame": 4892,
+    "peak_frame": 4866,
+    "duration_sec": 0.834,
+    "peak_raise": 0.189,
+    "wrist_conf": 0.787,
+    "upright": 0.369,
+    "start_sec": 80.78,
+    "end_sec": 81.58
+  },
+  {
+    "attacker": 223,
+    "target": 244,
+    "start_frame": 6982,
+    "end_frame": 7052,
+    "peak_frame": 7008,
+    "duration_sec": 1.201,
+    "peak_raise": 0.121,
+    "wrist_conf": 0.971,
+    "upright": 0.664,
+    "start_sec": 116.43,
+    "end_sec": 117.6
+  }
+]

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서버실 일일 점검 일지 — 실시간 보고서</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:Arial,'Malgun Gothic',sans-serif; color:#263238; background:#ECEFF1; }
+.wrap { display:flex; min-height:100vh; }
+.left { flex:0 0 46%; background:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; gap:12px; }
+video { width:100%; max-height:80vh; background:#000; border-radius:6px; }
+.hint { color:#B0BEC5; font-size:12px; }
+.mic { align-self:flex-start; margin-left:2px; font-size:13px; color:#78909C; transition:color .2s; }
+.mic.active { color:#FF5252; font-weight:700; }
+.right { flex:1; padding:28px 32px; overflow-y:auto; }
+h1 { font-size:21px; margin:0 0 2px; }
+h2 { font-size:15px; margin:24px 0 8px; color:#37474F; }
+.sub { color:#546E7A; font-size:12.5px; margin-bottom:18px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th { background:#00897B; color:#fff; text-align:left; padding:8px 10px; position:sticky; top:0; }
+td { border-bottom:1px solid #D8DEE1; padding:8px 10px; background:#fff; }
+td.raw { color:#546E7A; font-size:12px; }
+.state { font-weight:700; }
+.state-ok { color:#00897B; } .state-warn { color:#F9A825; } .state-ng { color:#D32F2F; } .state-unfilled { color:#90A4AE; }
+.flash { animation: pop .9s ease; }
+@keyframes pop { 0% { background:#FFF59D; } 100% { background:transparent; } }
+.llm { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:10px; background:#EDE7F6; color:#5E35B1; font-size:11px; }
+
+.anomaly { margin-top:26px; background:#fff; border-radius:8px; padding:14px 16px; border:1px solid #D8DEE1; }
+.anomaly .win { color:#546E7A; font-size:12px; margin-bottom:10px; }
+.overview-bar { display:flex; height:22px; border-radius:4px; overflow:hidden; border:1px solid #CFD8DC; }
+.unmonitored { flex:1 1 auto; background:repeating-linear-gradient(135deg,#ECEFF1,#ECEFF1 6px,#E3E7E9 6px,#E3E7E9 12px); position:relative; }
+.unmonitored span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#78909C; }
+.analyzed-marker { flex:0 0 22px; background:#00897B; position:relative; }
+.overview-ticks { display:flex; justify-content:space-between; font-size:10.5px; color:#90A4AE; margin-top:4px; }
+.callout { font-size:11px; color:#00897B; text-align:right; margin-top:6px; }
+.detail { margin-top:14px; border-top:1px dashed #D8DEE1; padding-top:12px; }
+.detail-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.detail-label { flex:0 0 68px; font-size:12px; color:#37474F; }
+.detail-track { flex:1; position:relative; height:26px; background:#F7F9FA; border:1px solid #E3E7E9; border-radius:4px; }
+.tick { position:absolute; top:2px; width:3px; height:20px; border-radius:2px; background:#D32F2F; }
+.tick.mid { background:#F9A825; }
+.playhead { position:absolute; top:-3px; width:2px; height:32px; background:#263238; left:0; }
+.detail-axis { display:flex; justify-content:space-between; font-size:10.5px; color:#90A4AE; margin-left:78px; }
+.verdict { display:flex; gap:10px; margin-top:12px; }
+.badge { flex:1; border-radius:6px; padding:8px 10px; font-size:12.5px; font-weight:700; background:#E0F2F1; color:#00897B; }
+.badge.ng { background:#FDE0E0; color:#D32F2F; }
+.badge span { display:block; font-weight:400; font-size:11px; margin-top:2px; color:inherit; opacity:.85; }
+.footnote { font-size:11px; color:#90A4AE; margin-top:10px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <video id="player" controls src="/data/raw/S4.mp4"></video>
+    <div class="mic" id="mic">● 음성 대기 중</div>
+    <div class="hint">재생하면 항목이 발화되는 순간마다 오른쪽 표가 하나씩 실시간으로 채워집니다</div>
+  </div>
+  <div class="right">
+    <h1>서버실 일일 점검 일지</h1>
+    <div class="sub">시나리오 S4 · 발화 감지 실시간 재현</div>
+    <table>
+      <thead><tr><th>구역</th><th>점검 항목</th><th>상태</th><th>근거 발화</th></tr></thead>
+      <tbody id="report-body"></tbody>
+    </table>
+    <h2>지난 24시간 이상 이력 (프로토타입)</h2>
+    <div class="anomaly">
+      <div class="win" id="win-label"></div>
+      <div class="overview-bar">
+        <div class="unmonitored"><span>미점검 (녹화 기록 없음)</span></div>
+        <div class="analyzed-marker" title="실제 분석 구간"></div>
+      </div>
+      <div class="overview-ticks" id="overview-ticks"></div>
+      <div class="callout" id="callout"></div>
+      <div class="detail">
+        <div class="detail-row">
+          <div class="detail-label">영상 이상</div>
+          <div class="detail-track" id="video-track"><div class="playhead" id="video-playhead"></div></div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">음향 이상</div>
+          <div class="detail-track" id="audio-track"><div class="playhead" id="audio-playhead"></div></div>
+        </div>
+        <div class="detail-axis"><span>0:00 (분석 구간 시작)</span><span id="detail-end"></span></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="footnote" id="footnote"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"title": "서버실 일일 점검 일지", "stem": "S4", "video_src": "/data/raw/S4.mp4", "zones": [{"key": "rack_1", "label": "1번 랙"}, {"key": "rack_2", "label": "2번 랙"}, {"key": "rack_3", "label": "3번 랙"}], "items": [{"key": "power_led", "label": "전원 LED"}, {"key": "fan_noise", "label": "팬 소음"}, {"key": "rack_temp", "label": "발열 상태"}, {"key": "cable", "label": "케이블 정리"}, {"key": "leak", "label": "누수 · 결로"}], "segments": [{"start": 4.39, "end": 7.79}, {"start": 8.68, "end": 19.31}, {"start": 20.23, "end": 37.25}, {"start": 38.38, "end": 42.8}, {"start": 44.08, "end": 49.43}], "events": [{"t": 9.8, "zone": "rack_1", "key": "fan_noise", "state": "NG", "raw": "팬 소음", "source": "rule"}, {"t": 12.04, "zone": "rack_1", "key": "leak", "state": "OK", "raw": "누수", "source": "rule"}, {"t": 14.55, "zone": "rack_1", "key": "power_led", "state": "NG", "raw": "전원 램프", "source": "rule"}, {"t": 17.91, "zone": "rack_1", "key": "cable", "state": "OK", "raw": "케이블 정리", "source": "rule"}, {"t": 21.93, "zone": "rack_2", "key": "rack_temp", "state": "OK", "raw": "온도", "source": "rule"}, {"t": 24.48, "zone": "rack_2", "key": "fan_noise", "state": "OK", "raw": "팬 소음", "source": "rule"}, {"t": 26.75, "zone": "rack_2", "key": "leak", "state": "OK", "raw": "누수", "source": "rule"}, {"t": 29.31, "zone": "rack_2", "key": "power_led", "state": "OK", "raw": "전원 램프", "source": "rule"}, {"t": 32.43, "zone": "rack_2", "key": "cable", "state": "OK", "raw": "케이블 정리", "source": "rule"}, {"t": 35.55, "zone": "rack_3", "key": "rack_temp", "state": "NG", "raw": "온도", "source": "rule"}, {"t": 39.48, "zone": "rack_3", "key": "fan_noise", "state": "OK", "raw": "팬 소음", "source": "rule"}, {"t": 41.7, "zone": "rack_3", "key": "leak", "state": "NG", "raw": "누수", "source": "rule"}, {"t": 46.64, "zone": "rack_3", "key": "power_led", "state": "OK", "raw": "전원 램프 정상입니다", "source": "rule"}, {"t": 49.43, "zone": "rack_3", "key": "cable", "state": "OK", "raw": "케이블 정리 정상입니다", "source": "rule"}], "duration": 49.43, "video_anomalies": [], "audio_anomalies": [], "day_window": {"window_start_label": "09/03 10:00", "window_end_label": "09/04 10:00", "analyzed_start_label": "09:59:10", "duration_sec": 49.43, "unmonitored_human": "23시간 59분", "duration_human": "49초"}};
+const STATE_TEXT = {OK:"정상", WARN:"주의", NG:"이상", UNFILLED:"미보고"};
+
+const body = document.getElementById("report-body");
+for (const zone of DATA.zones) {
+  DATA.items.forEach((item, i) => {
+    const tr = document.createElement("tr");
+    if (i === 0) {
+      const zt = document.createElement("td");
+      zt.rowSpan = DATA.items.length;
+      zt.textContent = zone.label;
+      zt.style.fontWeight = "700";
+      tr.appendChild(zt);
+    }
+    const it = document.createElement("td");
+    it.textContent = item.label;
+    const st = document.createElement("td");
+    st.id = `cell-${zone.key}-${item.key}`;
+    st.className = "state state-unfilled";
+    st.textContent = "미보고";
+    const rw = document.createElement("td");
+    rw.className = "raw";
+    rw.id = `raw-${zone.key}-${item.key}`;
+    rw.textContent = "—";
+    tr.appendChild(it); tr.appendChild(st); tr.appendChild(rw);
+    body.appendChild(tr);
+  });
+}
+
+const video = document.getElementById("player");
+const mic = document.getElementById("mic");
+let idx = 0;
+
+function fmt(t) {
+  const m = Math.floor(t / 60), s = Math.floor(t % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function resetView() {
+  for (const zone of DATA.zones) {
+    for (const item of DATA.items) {
+      const st = document.getElementById(`cell-${zone.key}-${item.key}`);
+      st.className = "state state-unfilled";
+      st.textContent = "미보고";
+      document.getElementById(`raw-${zone.key}-${item.key}`).textContent = "—";
+    }
+  }
+}
+
+function applyEvent(ev) {
+  if (ev.source === "unmatched") return;
+  const st = document.getElementById(`cell-${ev.zone}-${ev.key}`);
+  const rw = document.getElementById(`raw-${ev.zone}-${ev.key}`);
+  if (!st) return;
+  st.className = "state state-" + ev.state.toLowerCase() + " flash";
+  st.textContent = STATE_TEXT[ev.state];
+  rw.textContent = ev.raw;
+  if (ev.source === "llm") {
+    const badge = document.createElement("span");
+    badge.className = "llm"; badge.textContent = "SLM 보완";
+    rw.appendChild(badge);
+  }
+  setTimeout(() => st.classList.remove("flash"), 900);
+}
+
+function updatePlayhead(id, t) {
+  const track = document.getElementById(id);
+  const head = track.firstElementChild;
+  const pct = DATA.duration ? Math.min(100, Math.max(0, (t / DATA.duration) * 100)) : 0;
+  head.style.left = pct + "%";
+}
+
+function sync(t) {
+  while (idx < DATA.events.length && DATA.events[idx].t <= t) {
+    applyEvent(DATA.events[idx]);
+    idx++;
+  }
+  const active = DATA.segments.some(s => t >= s.start && t < s.end);
+  mic.textContent = active ? "🔴 음성 감지 중..." : "● 음성 대기 중";
+  mic.className = active ? "mic active" : "mic";
+  updatePlayhead("video-track", t);
+  updatePlayhead("audio-track", t);
+}
+
+video.addEventListener("timeupdate", () => sync(video.currentTime));
+video.addEventListener("seeked", () => { resetView(); idx = 0; sync(video.currentTime); });
+
+// ---- 지난 24시간 이상 이력 패널 ----
+const dw = DATA.day_window;
+document.getElementById("win-label").textContent =
+  `${dw.window_start_label} ~ ${dw.window_end_label}  (당일 10:00 = 이 영상 촬영 시각으로 가정)`;
+document.getElementById("overview-ticks").innerHTML =
+  ["전날 10시", "16시", "22시", "04시", "당일 10시"].map(l => `<span>${l}</span>`).join("");
+document.getElementById("callout").textContent =
+  `▲ 실제 분석 구간: ${dw.analyzed_start_label} ~ 당일 10:00 (영상 길이 ${dw.duration_human}, 시각적으로는 폭을 넓혀 표시)`;
+document.getElementById("detail-end").textContent = fmt(DATA.duration) + " (분석 구간 끝 = 당일 10:00)";
+
+function addTick(trackId, t, cls) {
+  const track = document.getElementById(trackId);
+  const el = document.createElement("div");
+  el.className = "tick" + (cls ? " " + cls : "");
+  el.style.left = (DATA.duration ? (t / DATA.duration) * 100 : 0) + "%";
+  track.appendChild(el);
+}
+for (const a of DATA.video_anomalies) addTick("video-track", a.t);
+for (const a of DATA.audio_anomalies) addTick("audio-track", a.t, a.band === "mid" ? "mid" : "");
+
+const vN = DATA.video_anomalies.length, aN = DATA.audio_anomalies.length;
+document.getElementById("verdict").innerHTML = `
+  <div class="badge ${vN ? "ng" : ""}">영상 이상<span>분석 구간 내 ${vN}건</span></div>
+  <div class="badge ${aN ? "ng" : ""}">음향 이상<span>분석 구간 내 ${aN}건</span></div>
+`;
+document.getElementById("footnote").textContent =
+  `※ 24시간 중 실제로 분석한 구간은 이 영상 길이(${dw.duration_human})뿐입니다. 나머지 ${dw.unmonitored_human}는 `
+  + `녹화 기록이 없어 "미점검"으로 남겨뒀고, 이상 없음으로 임의 처리하지 않았습니다. 다른 시간대 영상을 같은 `
+  + `파이프라인(00~04단계)으로 분석해 이 배열에 이어붙이면 실제 24시간 커버리지로 확장할 수 있습니다.`;
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "duration_sec": 51.1,
+  "fan_baseline_low": 2.8898,
+  "speech_sec": 27.2,
+  "speech_present": true,
+  "bands": {
+    "mid": {
+      "baseline": 0.29477,
+      "threshold": 0.53857,
+      "events": []
+    },
+    "high": {
+      "baseline": 0.02351,
+      "threshold": 0.04136,
+      "events": []
+    }
+  },
+  "summary": "이상 소음 없음"
+}

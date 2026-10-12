@@ -1,0 +1,61 @@
+# --- 비밀 정보 ---
+slack_webhook.txt
+.env
+*.env
+
+# --- 외부 저장소 (README의 설치 안내 참고) ---
+sam3/
+
+# --- 대용량 미디어 / 모델 / 데이터셋 ---
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.wav
+*.mp3
+*.pt
+*.pth
+*.onnx
+*.engine
+*.joblib
+*.pkl
+*.npy
+*.npz
+*.log
+
+# 이미지: 기본적으로 제외하고 사람이 나오지 않는 대표 이미지만 아래에서 허용
+*.jpg
+*.JPG
+*.jpeg
+*.png
+*.gif
+!lab1/runs/detect/runs/led_v1/results.png
+!lab1/runs/detect/runs/led_v1/confusion_matrix_normalized.png
+!lab3/out/scatter.png
+!lab3/src/test04_lv3_chk.jpg
+!lab4/waveform_events.png
+!lab6/results_view_0907/snapshots/옥상정원_페트병떨굼_evt7.jpg
+!lab8/outputs/occupancy_graph.jpg
+!lab8/outputs_thermal/heat_video_1/cooling_graph.jpg
+!view/emergency.png
+
+# 데이터/프레임 디렉토리
+lab1/dataset/
+lab1/src/qc/
+lab1/src/qc_2x2/
+lab3/datasets/
+lab5/poc_data/
+lab9/data/
+lab9/frames/
+lab9/models/
+view/data/
+
+# --- Python / 기타 ---
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

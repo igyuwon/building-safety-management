@@ -1,0 +1,35 @@
+{
+  "duration_sec": 82.8,
+  "fan_baseline_low": 2.7611,
+  "speech_sec": 37.1,
+  "speech_present": true,
+  "bands": {
+    "mid": {
+      "baseline": 0.27991,
+      "threshold": 0.48674,
+      "events": []
+    },
+    "high": {
+      "baseline": 0.02429,
+      "threshold": 0.04273,
+      "events": [
+        {
+          "start": 52.83,
+          "end": 53.06,
+          "peak_ratio": 4.4
+        },
+        {
+          "start": 60.99,
+          "end": 61.22,
+          "peak_ratio": 15.01
+        },
+        {
+          "start": 77.38,
+          "end": 77.6,
+          "peak_ratio": 21.86
+        }
+      ]
+    }
+  },
+  "summary": "이상 소음 3회 (53s, 61s, 77s)"
+}

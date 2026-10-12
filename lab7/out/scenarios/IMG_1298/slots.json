@@ -1,0 +1,143 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 26.8,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "NG",
+        "raw": "팬 소음",
+        "ts": 26.8,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 26.8,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 26.8,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 26.8,
+        "source": "rule"
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "fan_noise": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "leak": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 LED 램프 정상",
+        "ts": 39.34,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 39.34,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정상",
+        "ts": 39.34,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 15.61,
+        "source": "rule"
+      }
+    },
+    "rack_4": {
+      "power_led": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 53.71,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 68.2,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 53.71,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [
+    {
+      "zone": "rack_4",
+      "start": 64.15,
+      "end": 65.72,
+      "text": "소음 에디팅"
+    }
+  ],
+  "stats": {
+    "total": 20,
+    "filled": 12,
+    "fill_rate": 0.6,
+    "flagged": [
+      [
+        "rack_1",
+        "fan_noise"
+      ]
+    ]
+  }
+}

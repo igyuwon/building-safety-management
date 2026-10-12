@@ -1,0 +1,25 @@
+[
+  {
+    "video": "2층우측복도.mp4",
+    "event_id": 1,
+    "time_sec": 34.12,
+    "kind": "violence",
+    "label": "assault",
+    "confidence": 0.84,
+    "bbox": [
+      1837.5,
+      1008.9,
+      2439.4,
+      2147.8
+    ],
+    "status": "VIOLENCE",
+    "resolved_sec": 42.52,
+    "strikes": 4,
+    "last_strike_sec": 38.85,
+    "attacker_track": 18,
+    "target_tracks": [
+      17,
+      34
+    ]
+  }
+]

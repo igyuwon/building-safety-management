@@ -1,0 +1,20 @@
+{
+  "video": "data/data5.mp4",
+  "spots_file": "spots/data5_demo.json",
+  "frames_processed": 235,
+  "total_spots": 2,
+  "occupied": 1,
+  "available": 1,
+  "spots": [
+    {
+      "id": "12-B4 (empty)",
+      "occupied": false,
+      "occupied_fraction": 0.0
+    },
+    {
+      "id": "11-B4 (car)",
+      "occupied": true,
+      "occupied_fraction": 1.0
+    }
+  ]
+}

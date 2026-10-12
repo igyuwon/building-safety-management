@@ -1,0 +1,25 @@
+{
+  "spoken_items": 15,
+  "fill_rate": 0.8,
+  "state_accuracy": 1.0,
+  "false_ok_count": 0,
+  "false_ok_rate": 0.0,
+  "misses": [
+    [
+      "rack_1",
+      "rack_temp",
+      "OK"
+    ],
+    [
+      "rack_2",
+      "fan_noise",
+      "OK"
+    ],
+    [
+      "rack_3",
+      "rack_temp",
+      "OK"
+    ]
+  ],
+  "wrongs": []
+}

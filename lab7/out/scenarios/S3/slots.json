@@ -1,0 +1,113 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 4.72,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 4.72,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 4.72,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수 없습니다",
+        "ts": 15.16,
+        "source": "rule"
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프 정상입니다",
+        "ts": 31.3,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 25.36,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "2번 랙 온도 정상입니다",
+        "ts": 21.85,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리 정보입니다",
+        "ts": 34.66,
+        "source": "llm"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 25.36,
+        "source": "rule"
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 39.1,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 39.1,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 39.1,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 39.1,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 39.1,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [
+    {
+      "zone": "rack_2",
+      "start": 34.66,
+      "end": 37.94,
+      "text": "케이블 정리 정보입니다"
+    }
+  ],
+  "stats": {
+    "total": 15,
+    "filled": 14,
+    "fill_rate": 0.933,
+    "flagged": []
+  }
+}

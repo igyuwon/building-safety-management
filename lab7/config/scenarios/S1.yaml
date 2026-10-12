@@ -1,0 +1,47 @@
+# data/raw/GT.yaml 의 S1 시나리오를 script.yaml 형식으로 변환.
+# 원본에 타임스탬프가 없어 utterances 는 발화 순서만 보존한다(시각 정보 없음).
+# 채점(08_eval_stt.py)은 expected 만 사용하므로 t 없이도 정상 동작한다.
+
+recording: S1.mp4
+note: |
+  시나리오 S1 — 1~3번 랙 모두 전 항목 정상.
+
+utterances:
+  - { text: "1번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "2번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "3번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+
+expected:
+  rack_1:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_2:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_3:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK

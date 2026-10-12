@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주차칸 라벨링 도구</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; margin: 0; padding: 16px; background: #1e1e1e; color: #eee; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  #meta { display: flex; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  #meta label { font-size: 13px; }
+  #meta input { background: #2d2d2d; color: #eee; border: 1px solid #555; padding: 4px 6px; border-radius: 4px; }
+  #toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  button { background: #3a3a3a; color: #eee; border: 1px solid #666; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #4a4a4a; }
+  button.primary { background: #2563eb; border-color: #2563eb; }
+  button.primary:hover { background: #3b74f0; }
+  #status { font-size: 13px; color: #aaa; margin-bottom: 8px; }
+  #canvasWrap { overflow: auto; max-height: 78vh; border: 1px solid #444; display: inline-block; }
+  canvas { display: block; cursor: crosshair; }
+  #spotList { margin-top: 12px; font-size: 13px; }
+  #spotList div.row { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  #spotList input[type=text] { background: #2d2d2d; color: #eee; border: 1px solid #555; padding: 3px 6px; border-radius: 4px; width: 160px; }
+  #spotList button { padding: 2px 8px; }
+  #coord { font-size: 12px; color: #888; margin-left: 8px; }
+</style>
+</head>
+<body>
+<h1>주차칸 라벨링 도구 — 칸마다 모서리 4점을 클릭, 이미 찍은 점은 클릭+드래그로 위치 조정 (가려진 칸도 보이는 부분 기준으로 맞춘 뒤 드래그로 미세조정)</h1>
+<div id="meta">
+  <label>서버 프레임:
+    <select id="frameSelect">
+      <option value="">-- 선택 --</option>
+      <option value="frames/data1_ref.jpg">data1</option>
+      <option value="frames/data2_ref.jpg">data2</option>
+      <option value="frames/data3_ref.jpg">data3</option>
+      <option value="frames/data4_ref.jpg">data4</option>
+      <option value="frames/data5_ref.jpg">data5</option>
+      <option value="frames/data6_ref.jpg">data6</option>
+      <option value="frames/data7_ref.jpg">data7</option>
+      <option value="frames/data8_ref.jpg">data8</option>
+    </select>
+  </label>
+  <label>또는 이미지 파일: <input type="file" id="fileInput" accept="image/*"></label>
+  <label>video: <input type="text" id="videoPath" value="data/data1.mp4" size="20"></label>
+  <label>time(s): <input type="number" id="calibTime" value="10" step="0.5" size="4"></label>
+  <span id="coord"></span>
+</div>
+<div id="toolbar">
+  <button id="nextSpotBtn" class="primary">다음 칸 (Enter, 4점 필요)</button>
+  <button id="undoPointBtn">점 취소 (U)</button>
+  <button id="resetSpotBtn">현재 칸 리셋 (R)</button>
+  <button id="deleteSpotBtn">마지막 칸 삭제</button>
+  <button id="saveBtn" class="primary">서버에 저장 (S)</button>
+  <button id="exportBtn">JSON 파일 다운로드</button>
+  <button id="copyBtn">JSON 복사</button>
+</div>
+<div id="status">프레임을 먼저 선택하세요.</div>
+<div id="canvasWrap"><canvas id="canvas" width="10" height="10"></canvas></div>
+<div id="spotList"></div>
+<textarea id="jsonOutput" style="width:100%;height:120px;margin-top:10px;background:#111;color:#9f9;font-family:monospace;font-size:12px;display:none;"></textarea>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const statusEl = document.getElementById('status');
+const coordEl = document.getElementById('coord');
+const spotListEl = document.getElementById('spotList');
+
+let img = null;
+let spots = [];      // {id: string, polygon: [[x,y],...]}
+let current = [];    // in-progress points
+let nextIdNum = 1;
+
+function loadImage(src) {
+  img = new Image();
+  img.onload = () => {
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    spots = [];
+    current = [];
+    nextIdNum = 1;
+    redraw();
+    updateStatus();
+    renderSpotList();
+  };
+  img.onerror = () => { statusEl.textContent = `이미지를 불러오지 못했습니다: ${src}`; };
+  img.src = src;
+}
+
+document.getElementById('frameSelect').addEventListener('change', (e) => {
+  if (!e.target.value) return;
+  loadImage(e.target.value);
+  const name = e.target.value.match(/data\d+/);
+  if (name) document.getElementById('videoPath').value = `data/${name[0]}.mp4`;
+});
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => loadImage(ev.target.result);
+  reader.readAsDataURL(file);
+});
+
+let dragTarget = null; // { list, index } -- list is `current` or a spot's polygon array
+
+function pointDist(p, q) { return Math.hypot(p[0] - q[0], p[1] - q[1]); }
+
+function findNearbyPoint(pos) {
+  const threshold = Math.max(10, canvas.width / 130);
+  for (let j = 0; j < current.length; j++) {
+    if (pointDist(current[j], [pos.x, pos.y]) <= threshold) return { list: current, index: j };
+  }
+  for (let i = spots.length - 1; i >= 0; i--) {
+    const poly = spots[i].polygon;
+    for (let j = 0; j < poly.length; j++) {
+      if (pointDist(poly[j], [pos.x, pos.y]) <= threshold) return { list: poly, index: j };
+    }
+  }
+  return null;
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const p = getPos(e);
+  coordEl.textContent = dragTarget ? `x=${p.x}, y=${p.y} (드래그 중)` : `x=${p.x}, y=${p.y}`;
+});
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!img) return;
+  const p = getPos(e);
+  const hit = findNearbyPoint(p);
+  if (hit) {
+    dragTarget = hit;
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
+  if (current.length < 4) {
+    current.push([p.x, p.y]);
+    redraw();
+    updateStatus();
+  }
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!dragTarget) return;
+  const p = getPos(e);
+  dragTarget.list[dragTarget.index] = [p.x, p.y];
+  redraw();
+});
+
+window.addEventListener('mouseup', () => {
+  dragTarget = null;
+  canvas.style.cursor = 'crosshair';
+});
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: Math.round((e.clientX - rect.left) * scaleX),
+    y: Math.round((e.clientY - rect.top) * scaleY),
+  };
+}
+
+function finishSpot() {
+  if (current.length !== 4) return;
+  const id = `spot-${nextIdNum++}`;
+  spots.push({ id, polygon: current.slice() });
+  current = [];
+  redraw();
+  updateStatus();
+  renderSpotList();
+}
+
+function undoPoint() {
+  if (current.length > 0) {
+    current.pop();
+  } else if (spots.length > 0) {
+    spots.pop();
+    renderSpotList();
+  }
+  redraw();
+  updateStatus();
+}
+
+function resetCurrent() {
+  current = [];
+  redraw();
+  updateStatus();
+}
+
+function deleteLastSpot() {
+  spots.pop();
+  redraw();
+  updateStatus();
+  renderSpotList();
+}
+
+function redraw() {
+  if (!img) return;
+  ctx.drawImage(img, 0, 0);
+
+  const handleR = Math.max(4, canvas.width / 300);
+  ctx.lineWidth = Math.max(2, canvas.width / 700);
+  spots.forEach((s) => {
+    ctx.strokeStyle = '#ffd60a';
+    ctx.fillStyle = 'rgba(255, 214, 10, 0.15)';
+    drawPolygon(s.polygon, true);
+    const cx = s.polygon.reduce((a, p) => a + p[0], 0) / 4;
+    const cy = s.polygon.reduce((a, p) => a + p[1], 0) / 4;
+    ctx.fillStyle = '#ffd60a';
+    ctx.font = `${Math.max(16, canvas.width / 60)}px sans-serif`;
+    ctx.fillText(s.id, cx, cy);
+    ctx.fillStyle = '#ffd60a';
+    s.polygon.forEach((p) => {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], handleR, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+
+  if (current.length > 0) {
+    ctx.strokeStyle = '#ff3b30';
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath();
+    current.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.stroke();
+    current.forEach((p) => {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], Math.max(4, canvas.width / 300), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}
+
+function drawPolygon(poly, close) {
+  ctx.beginPath();
+  poly.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+  });
+  if (close) ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function updateStatus() {
+  statusEl.textContent = img
+    ? `완료된 칸: ${spots.length}개  |  현재 칸: ${current.length}/4점`
+    : '이미지를 먼저 불러오세요.';
+}
+
+function renderSpotList() {
+  spotListEl.innerHTML = '';
+  spots.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const label = document.createElement('span');
+    label.textContent = `#${i + 1}`;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = s.id;
+    input.addEventListener('input', () => { s.id = input.value; redraw(); });
+    const del = document.createElement('button');
+    del.textContent = '삭제';
+    del.addEventListener('click', () => { spots.splice(i, 1); redraw(); renderSpotList(); updateStatus(); });
+    row.appendChild(label);
+    row.appendChild(input);
+    row.appendChild(del);
+    spotListEl.appendChild(row);
+  });
+}
+
+function buildData() {
+  return {
+    video: document.getElementById('videoPath').value,
+    calibration_time_s: parseFloat(document.getElementById('calibTime').value) || 0,
+    frame_size: [canvas.width, canvas.height],
+    spots: spots.map((s) => ({ id: s.id, polygon: s.polygon })),
+  };
+}
+
+function exportJson() {
+  if (!img) return;
+  const data = buildData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const name = (data.video.split('/').pop() || 'spots').replace(/\.[^.]+$/, '');
+  a.href = url;
+  a.download = `${name}_spots.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function copyJson() {
+  if (!img) return;
+  const text = JSON.stringify(buildData(), null, 2);
+  const box = document.getElementById('jsonOutput');
+  box.style.display = 'block';
+  box.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    statusEl.textContent = 'JSON을 클립보드에 복사했습니다.';
+  } catch {
+    box.select();
+    statusEl.textContent = '클립보드 접근이 막혀 아래 텍스트 영역에 표시했습니다. 직접 선택해 복사하세요.';
+  }
+}
+
+async function saveToServer() {
+  if (!img) return;
+  const data = buildData();
+  if (data.spots.length === 0) { statusEl.textContent = '저장할 칸이 없습니다.'; return; }
+  try {
+    const res = await fetch('/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    const out = await res.json();
+    if (res.ok) {
+      statusEl.textContent = `서버에 저장됨: ${out.saved}`;
+    } else {
+      statusEl.textContent = `저장 실패: ${out.error || res.status}`;
+    }
+  } catch (e) {
+    statusEl.textContent = `서버 저장 실패 (label_server.py로 열었는지 확인하세요): ${e}`;
+  }
+}
+
+document.getElementById('nextSpotBtn').addEventListener('click', finishSpot);
+document.getElementById('undoPointBtn').addEventListener('click', undoPoint);
+document.getElementById('resetSpotBtn').addEventListener('click', resetCurrent);
+document.getElementById('deleteSpotBtn').addEventListener('click', deleteLastSpot);
+document.getElementById('exportBtn').addEventListener('click', exportJson);
+document.getElementById('copyBtn').addEventListener('click', copyJson);
+document.getElementById('saveBtn').addEventListener('click', saveToServer);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Enter') finishSpot();
+  else if (e.key === 'u' || e.key === 'U') undoPoint();
+  else if (e.key === 'r' || e.key === 'R') resetCurrent();
+  else if (e.key === 's' || e.key === 'S') saveToServer();
+});
+</script>
+</body>
+</html>

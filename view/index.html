@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이상 상황 감지 모니터링</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="grid" class="grid"></div>
+
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button id="modal-close" class="modal-close" aria-label="닫기">&times;</button>
+      <div class="modal-video-pane">
+        <video id="modal-video" muted playsinline preload="auto"></video>
+        <div id="modal-loading" class="modal-loading hidden">불러오는 중…</div>
+      </div>
+      <div class="modal-info-pane">
+        <div class="info-header">
+          <span class="alert-dot"></span>
+          <h2 id="info-title">이상 상황 감지</h2>
+        </div>
+        <dl class="info-list">
+          <dt>카메라</dt><dd id="info-camera">-</dd>
+          <dt>탐지 유형</dt><dd id="info-type">-</dd>
+          <dt>탐지 물체</dt><dd id="info-object">-</dd>
+          <dt>신뢰도</dt><dd id="info-confidence">-</dd>
+          <dt>발생 시각</dt><dd id="info-time">-</dd>
+          <dt>영상 내 위치</dt><dd id="info-videotime">-</dd>
+        </dl>
+        <p id="info-description" class="info-description">-</p>
+        <div class="info-actions">
+          <button id="resolve-btn" class="resolve-btn">조치완료</button>
+          <p class="resolve-hint">조치완료 후에도 동일 상황이 10분 이상 지속되면 다시 알림이 발생합니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="detections.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

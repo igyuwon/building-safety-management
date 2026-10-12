@@ -1,0 +1,330 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  width: 100vw;
+  height: 100vh;
+  gap: 2px;
+  background: #111;
+}
+
+.cell {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  border: 2px solid #222;
+}
+
+.cell video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cell-label {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  color: #eee;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  letter-spacing: 0.5px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 우측 상단. 아래쪽에 두면 화면 하단에서 잡힌 물체의 박스 꼬리표와 겹치고,
+   글자를 더 키우면 좌측 상단 카메라명을 덮는다. */
+.alert-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: #fff;
+  background: rgba(200, 0, 0, 0.85);
+  font-size: 20px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+  /* 바운딩박스(4)보다 위. 물체가 화면 아래쪽에 있으면 박스 꼬리표와 겹치는데,
+     그때는 칸 전체를 대표하는 이 배지가 읽혀야 한다. */
+  z-index: 5;
+  display: none;
+  pointer-events: none;
+}
+
+/* Blinking red bounding box for cells with an active alert */
+.cell.alert-active {
+  cursor: pointer;
+  z-index: 3;
+  animation: blink-border 1s steps(1, end) infinite;
+}
+
+.cell.alert-active .alert-badge {
+  display: block;
+  animation: blink-badge 1s steps(1, end) infinite;
+}
+
+@keyframes blink-border {
+  0%, 49% {
+    border-color: #ff1a1a;
+    box-shadow: inset 0 0 0 6px #ff1a1a, 0 0 26px 6px rgba(255, 0, 0, 0.9);
+  }
+  50%, 100% {
+    border-color: #222;
+    box-shadow: none;
+  }
+}
+
+@keyframes blink-badge {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+/* Precise SAM3 object bounding box, shown only for detections at/above
+   CONF_THRESHOLD (see detections.js). Positioned/sized in JS from the
+   detection's pixel bbox scaled onto whatever the <video> is fit into. */
+.bbox-box {
+  position: absolute;
+  display: none;
+  border: 5px solid #ff1a1a;
+  box-shadow: 0 0 16px 2px rgba(255, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.bbox-box.visible {
+  display: block;
+  animation: blink-badge 1s steps(1, end) infinite;
+}
+
+/* 박스에 붙는 탐지 유형 꼬리표. 박스 바로 위에 왼쪽 맞춤으로 얹는다
+   (물체가 작으면 박스보다 넓어지지만, 무엇을 잡았는지가 더 중요하다).
+   20칸 벽에서 멀리서도 읽히도록 크게 둔다 — 가장 긴 "쓰레기 무단투기"도
+   26px에서 약 210px라 칸 너비(1920 화면 기준 약 384px) 안에 들어간다. */
+.bbox-label {
+  position: absolute;
+  bottom: 100%;
+  left: -5px;
+  margin-bottom: 2px;
+  background: #ff1a1a;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 3px 9px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.modal-bbox {
+  border-width: 7px;
+}
+
+.modal-bbox .bbox-label {
+  font-size: 32px;
+  padding: 5px 12px;
+  left: -7px;
+}
+
+/* Emergency icon flashed over the center of whichever cell has an
+   active alert, in addition to the blinking border/bbox. */
+.emergency-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22%;
+  max-width: 100px;
+  min-width: 36px;
+  display: none;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.9));
+}
+
+.cell.alert-active .emergency-icon {
+  display: block;
+  animation: blink-badge 1s steps(1, end) infinite;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-box {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #14161a;
+  border-radius: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 5;
+  background: transparent;
+  border: none;
+  color: #ddd;
+  font-size: 56px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #fff;
+}
+
+.modal-video-pane {
+  position: relative;
+  flex: 0 0 64%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-video-pane video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.modal-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+  color: #ddd;
+  font-size: 26px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.modal-loading.hidden {
+  display: none;
+}
+
+.modal-info-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 34px 34px;
+  color: #eee;
+  overflow-y: auto;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.alert-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ff2b2b;
+  box-shadow: 0 0 8px 2px rgba(255, 43, 43, 0.8);
+  animation: blink-badge 1s steps(1, end) infinite;
+  flex-shrink: 0;
+}
+
+.info-header h2 {
+  margin: 0;
+  font-size: 44px;
+  color: #ff5555;
+}
+
+.info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 22px;
+  column-gap: 26px;
+  margin: 0 0 34px 0;
+  font-size: 30px;
+}
+
+.info-list dt {
+  color: #888;
+  font-weight: 600;
+}
+
+.info-list dd {
+  margin: 0;
+  color: #f0f0f0;
+}
+
+.info-description {
+  font-size: 26px;
+  word-break: keep-all; /* 한글이 글자 단위로 끊겨 '다.'만 넘어가지 않게 */
+  line-height: 1.6;
+  color: #ccc;
+  border-top: 1px solid #2a2d33;
+  padding-top: 16px;
+}
+
+/* Pinned to the bottom of the info pane so it stays reachable in the
+   fullscreen popup regardless of how much detail is listed above it. */
+.info-actions {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.resolve-btn {
+  width: 100%;
+  padding: 26px 0;
+  font-size: 34px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: #c62828;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.resolve-btn:hover {
+  background: #e33b3b;
+}
+
+.resolve-hint {
+  margin: 12px 0 0;
+  font-size: 22px;
+  word-break: keep-all; /* 한글이 글자 단위로 끊겨 '다.'만 넘어가지 않게 */
+  line-height: 1.5;
+  color: #7d838c;
+}

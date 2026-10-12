@@ -1,0 +1,63 @@
+{
+  "spoken_items": 20,
+  "fill_rate": 0.6,
+  "state_accuracy": 0.833,
+  "false_ok_count": 1,
+  "false_ok_rate": 0.05,
+  "misses": [
+    [
+      "rack_2",
+      "rack_temp",
+      "OK"
+    ],
+    [
+      "rack_2",
+      "fan_noise",
+      "WARN"
+    ],
+    [
+      "rack_2",
+      "leak",
+      "OK"
+    ],
+    [
+      "rack_2",
+      "power_led",
+      "OK"
+    ],
+    [
+      "rack_2",
+      "cable",
+      "OK"
+    ],
+    [
+      "rack_3",
+      "rack_temp",
+      "OK"
+    ],
+    [
+      "rack_4",
+      "rack_temp",
+      "OK"
+    ],
+    [
+      "rack_4",
+      "power_led",
+      "OK"
+    ]
+  ],
+  "wrongs": [
+    [
+      "rack_1",
+      "fan_noise",
+      "OK",
+      "NG"
+    ],
+    [
+      "rack_3",
+      "leak",
+      "UNFILLED",
+      "OK"
+    ]
+  ]
+}

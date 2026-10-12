@@ -1,0 +1,65 @@
+# 촬영 대본 = 채점용 정답지
+# 실제로 말한 내용에 맞춰 매번 수정할 것. 이 파일이 08_eval_stt.py 의 기준이 된다.
+#
+# 주의: run_scenarios.sh 는 S1~S5 실행 중 이 파일을 임시로 덮어쓴다(각 시나리오
+# 실행 후 복원하지 않음). IMG_1298 대본의 영구 사본은 config/scenarios/IMG_1298.yaml
+# 에도 남겨뒀다 — 이 파일이 어긋나면 거기서 복사해 올 것.
+
+recording: IMG_1298.mp4
+note: |
+  랙마다 3초 정도 멈춰 서서, 항목명과 상태를 붙여서 한 문장으로 말한다.
+  "1번 랙 전원 램프 정상" 처럼 구역 → 항목 → 상태 순서를 지키면 규칙 매칭률이 크게 오른다.
+
+utterances:
+  - { t: "00:12", text: "1번 랙" }
+  - { t: "00:13", text: "온도 정상입니다" }
+  - { t: "00:16", text: "팬 소음 이상없음" }
+  - { t: "00:19", text: "누수 없음" }
+  - { t: "00:22", text: "전원 램프 정상" }
+  - { t: "00:24", text: "케이블 정리 정상" }
+  - { t: "00:27", text: "2번 랙" }
+  - { t: "00:28", text: "온도 정상" }
+  - { t: "00:30", text: "팬 소음 이상있음" }
+  - { t: "00:33", text: "누수 없음" }
+  - { t: "00:35", text: "전원 램프 정상" }
+  - { t: "00:36", text: "케이블 정리 정상" }
+  - { t: "00:39", text: "3번 랙" }
+  - { t: "00:41", text: "팬 소음 이상없음" }
+  - { t: "00:43", text: "전원 LED 램프 정상" }
+  - { t: "00:46", text: "케이블 정리 정상" }
+  - { t: "00:49", text: "랙 온도 정상" }
+  - { t: "00:54", text: "4번 랙" }
+  - { t: "00:55", text: "팬 소음 이상없음" }
+  - { t: "00:58", text: "랙 온도 정상" }
+  - { t: "01:01", text: "누수 없음" }
+  - { t: "01:04", text: "전원 LED 정상" }
+  - { t: "01:09", text: "케이블 정리 정상" }
+
+
+# 위 발화에서 기대되는 슬롯 결과. 말하지 않은 항목은 여기 넣지 않는다.
+# (넣지 않은 항목이 OK 로 채워지면 거짓 정상으로 집계된다)
+expected:
+  rack_1:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_2:
+    rack_temp: OK
+    fan_noise: WARN
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_3:
+    rack_temp: OK
+    fan_noise: OK
+    leak: UNFILLED
+    power_led: OK
+    cable: OK
+  rack_4:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK

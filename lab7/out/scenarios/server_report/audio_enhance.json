@@ -1,0 +1,44 @@
+{
+  "source": "server_report_16k.wav",
+  "enhanced": "server_report_16k_enh.wav",
+  "duration_sec": 35.0,
+  "noise_profile_sec": [
+    20.47,
+    21.97
+  ],
+  "vad_segments_before": 7,
+  "vad_segments_after": 7,
+  "speech_sec": 25.2,
+  "speech_ratio": 0.719,
+  "speech_present": true,
+  "segments": [
+    [
+      1.23,
+      6.69
+    ],
+    [
+      7.02,
+      9.93
+    ],
+    [
+      11.1,
+      14.76
+    ],
+    [
+      15.48,
+      16.77
+    ],
+    [
+      17.34,
+      20.46
+    ],
+    [
+      22.14,
+      25.38
+    ],
+    [
+      25.86,
+      31.35
+    ]
+  ]
+}

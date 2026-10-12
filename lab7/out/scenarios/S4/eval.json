@@ -1,0 +1,15 @@
+{
+  "spoken_items": 15,
+  "fill_rate": 0.933,
+  "state_accuracy": 1.0,
+  "false_ok_count": 0,
+  "false_ok_rate": 0.0,
+  "misses": [
+    [
+      "rack_1",
+      "rack_temp",
+      "WARN"
+    ]
+  ],
+  "wrongs": []
+}

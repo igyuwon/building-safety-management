@@ -1,0 +1,202 @@
+[
+  {
+    "file": "10층계단입구.mp4",
+    "location": "10층계단입구",
+    "issue": null,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration": 122.296,
+    "vfr": true
+  },
+  {
+    "file": "10층긴복도.mp4",
+    "location": "10층긴복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 120.491,
+    "vfr": true
+  },
+  {
+    "file": "12층계단중간.mp4",
+    "location": "12층계단중간",
+    "issue": null,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration": 127.071,
+    "vfr": true
+  },
+  {
+    "file": "1층로비.mp4",
+    "location": "1층로비",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 123.127,
+    "vfr": true
+  },
+  {
+    "file": "1층우편함.mp4",
+    "location": "1층우편함",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 121.45,
+    "vfr": true
+  },
+  {
+    "file": "2층계단.mp4",
+    "location": "2층계단",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 120.593,
+    "vfr": false
+  },
+  {
+    "file": "2층긴복도.mp4",
+    "location": "2층긴복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 121.156,
+    "vfr": false
+  },
+  {
+    "file": "2층엘리베이터대기공간.mp4",
+    "location": "2층엘리베이터대기공간",
+    "issue": null,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration": 121.573,
+    "vfr": true
+  },
+  {
+    "file": "2층우측복도.mp4",
+    "location": "2층우측복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 126.183,
+    "vfr": false
+  },
+  {
+    "file": "2층짧은복도.mp4",
+    "location": "2층짧은복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 119.531,
+    "vfr": true
+  },
+  {
+    "file": "2층회의실.mp4",
+    "location": "2층회의실",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 119.947,
+    "vfr": true
+  },
+  {
+    "file": "4층회의실.mp4",
+    "location": "4층회의실",
+    "issue": null,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration": 119.038,
+    "vfr": true
+  },
+  {
+    "file": "옥상우측휴식공간.mp4",
+    "location": "옥상우측휴식공간",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 123.421,
+    "vfr": true
+  },
+  {
+    "file": "옥상중앙휴식공간.mp4",
+    "location": "옥상중앙휴식공간",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 122.375,
+    "vfr": true
+  },
+  {
+    "file": "지하1층우측복도.mp4",
+    "location": "지하1층우측복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 122.661,
+    "vfr": false
+  },
+  {
+    "file": "지하1층좌측복도.mp4",
+    "location": "지하1층좌측복도",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 124.178,
+    "vfr": true
+  },
+  {
+    "file": "지하4층쓰레기장.mp4",
+    "location": "지하4층쓰레기장",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 122.333,
+    "vfr": true
+  },
+  {
+    "file": "지하4층주차장.mp4",
+    "location": "지하4층주차장",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 121.465,
+    "vfr": true
+  },
+  {
+    "file": "지하4층주차장뒷쪽.mp4",
+    "location": "지하4층주차장뒷쪽",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 122.183,
+    "vfr": true
+  },
+  {
+    "file": "지하4층주차장입구.mp4",
+    "location": "지하4층주차장입구",
+    "issue": null,
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "duration": 122.183,
+    "vfr": true
+  }
+]

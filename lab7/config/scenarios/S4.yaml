@@ -1,0 +1,52 @@
+# data/raw/GT.yaml 의 S4 시나리오를 script.yaml 형식으로 변환.
+# 원본에 타임스탬프가 없어 utterances 는 발화 순서만 보존한다(시각 정보 없음).
+
+recording: S4.mp4
+note: |
+  시나리오 S4 — 이상 케이스 포함 (1번 랙: 온도 WARN·팬 소음 NG·전원 램프 NG,
+  3번 랙: 온도 NG·누수 NG). 2번 랙만 전 항목 정상.
+
+  주의: "전원 램프 이상 있습니다" 는 현재 checklist_schema.yaml 의 power_led
+  상태 사전에 "이상" 키가 없다 (정상/점멸/소등/꺼/안 들어 만 있음). 다른 항목
+  (rack_temp, fan_noise, leak)은 전부 "이상"→NG 를 갖고 있는데 power_led 만
+  빠져 있어 규칙 매칭이 이 값을 못 잡을 가능성이 높다 — 이 시나리오로 실측 확인.
+
+utterances:
+  - { text: "1번 랙" }
+  - { text: "온도 조금 높습니다" }
+  - { text: "팬 소음 이상 있습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 이상 있습니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "2번 랙" }
+  - { text: "온도 정상입니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 없습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+  - { text: "3번 랙" }
+  - { text: "온도 이상 있습니다" }
+  - { text: "팬 소음 이상 없습니다" }
+  - { text: "누수 있습니다" }
+  - { text: "전원 램프 정상입니다" }
+  - { text: "케이블 정리 정상입니다" }
+
+expected:
+  rack_1:
+    rack_temp: WARN
+    fan_noise: NG
+    leak: OK
+    power_led: NG
+    cable: OK
+  rack_2:
+    rack_temp: OK
+    fan_noise: OK
+    leak: OK
+    power_led: OK
+    cable: OK
+  rack_3:
+    rack_temp: NG
+    fan_noise: OK
+    leak: NG
+    power_led: OK
+    cable: OK

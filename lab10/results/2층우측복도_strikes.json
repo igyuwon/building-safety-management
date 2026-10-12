@@ -1,0 +1,54 @@
+[
+  {
+    "attacker": 18,
+    "target": 17,
+    "start_frame": 2046,
+    "end_frame": 2092,
+    "peak_frame": 2088,
+    "duration_sec": 0.8,
+    "peak_raise": 0.193,
+    "wrist_conf": 0.706,
+    "upright": 0.424,
+    "start_sec": 34.12,
+    "end_sec": 34.89
+  },
+  {
+    "attacker": 18,
+    "target": 17,
+    "start_frame": 2142,
+    "end_frame": 2158,
+    "peak_frame": 2152,
+    "duration_sec": 0.3,
+    "peak_raise": 0.212,
+    "wrist_conf": 0.624,
+    "upright": 0.42,
+    "start_sec": 35.72,
+    "end_sec": 35.99
+  },
+  {
+    "attacker": 18,
+    "target": 34,
+    "start_frame": 2198,
+    "end_frame": 2230,
+    "peak_frame": 2214,
+    "duration_sec": 0.567,
+    "peak_raise": 0.149,
+    "wrist_conf": 0.669,
+    "upright": 0.416,
+    "start_sec": 36.65,
+    "end_sec": 37.19
+  },
+  {
+    "attacker": 18,
+    "target": 17,
+    "start_frame": 2292,
+    "end_frame": 2330,
+    "peak_frame": 2298,
+    "duration_sec": 0.667,
+    "peak_raise": 0.091,
+    "wrist_conf": 0.741,
+    "upright": 0.425,
+    "start_sec": 38.22,
+    "end_sec": 38.85
+  }
+]

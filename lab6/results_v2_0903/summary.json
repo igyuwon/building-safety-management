@@ -1,0 +1,327 @@
+[
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 2,
+    "time_sec": 30.5,
+    "label": "paper cup(0.79)",
+    "bbox": [
+      861.8,
+      745.8,
+      916.1,
+      787.7
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 6,
+    "time_sec": 50.5,
+    "label": "snack bag(0.61)",
+    "bbox": [
+      1404.9,
+      1036.9,
+      1472.9,
+      1079.8
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 8,
+    "time_sec": 71.0,
+    "label": "can(0.50)",
+    "bbox": [
+      1405.6,
+      1037.4,
+      1474.6,
+      1078.9
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 6,
+    "time_sec": 73.0,
+    "label": "snack bag(0.47)",
+    "bbox": [
+      1404.7,
+      1036.5,
+      1473.3,
+      1079.6
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 2,
+    "time_sec": 75.0,
+    "label": "paper cup(0.90)",
+    "bbox": [
+      930.5,
+      868.5,
+      994.2,
+      933.2
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 27,
+    "time_sec": 90.5,
+    "label": "plastic bottle(0.89)",
+    "bbox": [
+      1726.0,
+      681.8,
+      1769.4,
+      770.0
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 18,
+    "time_sec": 94.5,
+    "label": "snack bag(0.47)",
+    "bbox": [
+      1405.6,
+      1037.6,
+      1473.1,
+      1079.7
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 35,
+    "time_sec": 96.0,
+    "label": "can(0.90)",
+    "bbox": [
+      1202.3,
+      472.6,
+      1231.6,
+      527.7
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 36,
+    "time_sec": 108.0,
+    "label": "can(0.30)",
+    "bbox": [
+      1726.5,
+      681.0,
+      1768.0,
+      769.6
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 34,
+    "time_sec": 112.5,
+    "label": "snack bag(0.35)",
+    "bbox": [
+      1405.2,
+      1036.9,
+      1473.6,
+      1079.6
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test1.mp4",
+    "event_id": 39,
+    "time_sec": 118.0,
+    "label": "can(0.31)",
+    "bbox": [
+      1726.1,
+      681.5,
+      1768.0,
+      769.5
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 4,
+    "time_sec": 2.0,
+    "label": "snack bag(0.31)",
+    "bbox": [
+      1553.6,
+      1610.6,
+      1633.1,
+      1673.8
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 4,
+    "time_sec": 11.5,
+    "label": "snack bag(0.33)",
+    "bbox": [
+      1511.0,
+      1519.1,
+      1592.0,
+      1584.8
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 5,
+    "time_sec": 12.0,
+    "label": "snack bag(0.36)",
+    "bbox": [
+      1392.0,
+      1567.9,
+      1570.9,
+      1734.2
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 9,
+    "time_sec": 13.5,
+    "label": "snack bag(0.42)",
+    "bbox": [
+      1432.7,
+      1513.8,
+      1697.4,
+      1688.9
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 13,
+    "time_sec": 19.5,
+    "label": "can(0.38)",
+    "bbox": [
+      615.6,
+      1798.7,
+      718.0,
+      1883.1
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 13,
+    "time_sec": 24.5,
+    "label": "can(0.38)",
+    "bbox": [
+      615.6,
+      1798.7,
+      718.0,
+      1883.1
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 22,
+    "time_sec": 41.0,
+    "label": "paper cup(0.94)",
+    "bbox": [
+      967.5,
+      1410.4,
+      1104.6,
+      1605.3
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 29,
+    "time_sec": 53.0,
+    "label": "plastic bottle(0.91)",
+    "bbox": [
+      404.6,
+      1212.5,
+      535.0,
+      1506.5
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 16,
+    "time_sec": 63.0,
+    "label": "snack bag(0.45)",
+    "bbox": [
+      1335.6,
+      1515.5,
+      1426.8,
+      1561.7
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test2.mp4",
+    "event_id": 19,
+    "time_sec": 63.0,
+    "label": "snack bag(0.88)",
+    "bbox": [
+      378.9,
+      1968.9,
+      639.3,
+      2159.8
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test3.mp4",
+    "event_id": 3,
+    "time_sec": 14.5,
+    "label": "plastic bottle(0.36)",
+    "bbox": [
+      1728.7,
+      883.3,
+      1777.2,
+      934.6
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test3.mp4",
+    "event_id": 3,
+    "time_sec": 25.0,
+    "label": "plastic bottle(0.36)",
+    "bbox": [
+      1728.7,
+      883.3,
+      1777.2,
+      934.6
+    ],
+    "status": "CLEANED_UP"
+  },
+  {
+    "video": "0903_test3.mp4",
+    "event_id": 16,
+    "time_sec": 105.5,
+    "label": "plastic bottle(0.31)",
+    "bbox": [
+      2259.7,
+      814.5,
+      2306.6,
+      849.3
+    ],
+    "status": "DUMPED"
+  },
+  {
+    "video": "0903_test3.mp4",
+    "event_id": 16,
+    "time_sec": 111.5,
+    "label": "plastic bottle(0.31)",
+    "bbox": [
+      2259.7,
+      814.5,
+      2306.6,
+      849.3
+    ],
+    "status": "CLEANED_UP"
+  }
+]

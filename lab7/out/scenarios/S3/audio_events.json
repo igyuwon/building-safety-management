@@ -1,0 +1,25 @@
+{
+  "duration_sec": 57.3,
+  "fan_baseline_low": 2.8077,
+  "speech_sec": 33.4,
+  "speech_present": true,
+  "bands": {
+    "mid": {
+      "baseline": 0.29172,
+      "threshold": 0.55424,
+      "events": []
+    },
+    "high": {
+      "baseline": 0.02475,
+      "threshold": 0.04132,
+      "events": [
+        {
+          "start": 55.33,
+          "end": 55.62,
+          "peak_ratio": 4.71
+        }
+      ]
+    }
+  },
+  "summary": "이상 소음 1회 (55s)"
+}

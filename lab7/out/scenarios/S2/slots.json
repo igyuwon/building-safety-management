@@ -1,0 +1,122 @@
+{
+  "slots": {
+    "rack_1": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 5.47,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 5.47,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 5.47,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 5.47,
+        "source": "rule"
+      },
+      "leak": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      }
+    },
+    "rack_2": {
+      "power_led": {
+        "state": "OK",
+        "raw": "전원 램프",
+        "ts": 19.12,
+        "source": "rule"
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음",
+        "ts": 19.12,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "OK",
+        "raw": "온도",
+        "ts": 19.12,
+        "source": "rule"
+      },
+      "cable": {
+        "state": "OK",
+        "raw": "케이블 정리",
+        "ts": 32.5,
+        "source": "llm"
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수",
+        "ts": 19.12,
+        "source": "rule"
+      }
+    },
+    "rack_3": {
+      "power_led": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "fan_noise": {
+        "state": "OK",
+        "raw": "팬 소음은 이상 없습니다",
+        "ts": 36.04,
+        "source": "rule"
+      },
+      "rack_temp": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "cable": {
+        "state": "UNFILLED",
+        "raw": "",
+        "ts": null
+      },
+      "leak": {
+        "state": "OK",
+        "raw": "누수 없습니다",
+        "ts": 36.04,
+        "source": "rule"
+      }
+    }
+  },
+  "unmatched": [
+    {
+      "zone": "rack_2",
+      "start": 32.5,
+      "end": 34.94,
+      "text": "케이블 정리"
+    },
+    {
+      "zone": "rack_2",
+      "start": 32.5,
+      "end": 34.94,
+      "text": "누수"
+    },
+    {
+      "zone": "rack_2",
+      "start": 32.5,
+      "end": 34.94,
+      "text": "결로"
+    }
+  ],
+  "stats": {
+    "total": 15,
+    "filled": 11,
+    "fill_rate": 0.733,
+    "flagged": []
+  }
+}
