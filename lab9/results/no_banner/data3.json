@@ -1,0 +1,50 @@
+{
+  "video": "/home/kevin/naver/lab9/data/new/data3.mp4",
+  "spots_file": "/home/kevin/naver/lab9/spots/data3.json",
+  "model": "yolo11x.pt",
+  "imgsz": 1280,
+  "stabilize": true,
+  "stabilize_failed_samples": 0,
+  "frames_processed": 185,
+  "total_spots": 2,
+  "occupied": 1,
+  "available": 1,
+  "spots": [
+    {
+      "id": "C14",
+      "occupied": true,
+      "occupied_fraction": 0.57,
+      "occupied_at_end": true,
+      "changes": [
+        {
+          "t": 35.5,
+          "occupied": true
+        },
+        {
+          "t": 43.0,
+          "occupied": false
+        },
+        {
+          "t": 44.5,
+          "occupied": true
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "occupied": false,
+      "occupied_fraction": 0.02,
+      "occupied_at_end": false,
+      "changes": [
+        {
+          "t": 42.5,
+          "occupied": true
+        },
+        {
+          "t": 47.0,
+          "occupied": false
+        }
+      ]
+    }
+  ]
+}

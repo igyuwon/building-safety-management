@@ -72,7 +72,7 @@ let spots = [];      // {id: string, polygon: [[x,y],...]}
 let current = [];    // in-progress points
 let nextIdNum = 1;
 
-function loadImage(src) {
+function loadImage(src, afterLoad) {
   img = new Image();
   img.onload = () => {
     canvas.width = img.naturalWidth;
@@ -83,17 +83,67 @@ function loadImage(src) {
     redraw();
     updateStatus();
     renderSpotList();
+    if (afterLoad) afterLoad();
   };
   img.onerror = () => { statusEl.textContent = `이미지를 불러오지 못했습니다: ${src}`; };
   img.src = src;
 }
 
+// frames/index.json (prepare_frames.py 가 만든다) 으로 프레임 목록을 채운다.
+// 파일을 직접 열었거나(file://) index 가 없으면 위 HTML 의 기본 목록을 그대로 쓴다.
+const frameIndex = {};  // 프레임 경로 -> { name, video, frame, time_s }
+
+async function loadFrameIndex() {
+  try {
+    const res = await fetch('frames/index.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const { frames } = await res.json();
+    const select = document.getElementById('frameSelect');
+    select.length = 1;  // "-- 선택 --" 만 남긴다
+    frames.forEach((f) => {
+      frameIndex[f.frame] = f;
+      select.add(new Option(f.name, f.frame));
+    });
+  } catch { /* 기본 목록 유지 */ }
+}
+
+// 이미 저장된 라벨이 있으면 불러와서 이어서 수정한다. 불러오지 않고 저장하면
+// spots/<name>.json 이 새로 그린 칸만으로 덮어써져 기존 라벨이 사라진다.
+async function loadExistingSpots(name) {
+  let data;
+  try {
+    const res = await fetch(`spots/${name}.json`, { cache: 'no-store' });
+    if (!res.ok) return;  // 아직 라벨 없음
+    data = await res.json();
+  } catch { return; }
+  const [w, h] = data.frame_size || [canvas.width, canvas.height];
+  const sx = canvas.width / w, sy = canvas.height / h;
+  spots = (data.spots || []).map((s) => ({
+    id: s.id,
+    polygon: s.polygon.map(([x, y]) => [Math.round(x * sx), Math.round(y * sy)]),
+  }));
+  nextIdNum = spots.length + 1;
+  redraw();
+  renderSpotList();
+  statusEl.textContent = `기존 라벨 ${spots.length}칸을 불러왔습니다 (spots/${name}.json) — 이어서 수정하세요.`;
+}
+
 document.getElementById('frameSelect').addEventListener('change', (e) => {
   if (!e.target.value) return;
+  const entry = frameIndex[e.target.value];
+  if (entry) {
+    document.getElementById('videoPath').value = entry.video;
+    document.getElementById('calibTime').value = entry.time_s;
+    // 시점을 바꿔 다시 뽑은 프레임이 브라우저 캐시의 예전 이미지로 보이지 않도록 시점을 URL 에 붙인다
+    loadImage(`${entry.frame}?t=${entry.time_s}`, () => loadExistingSpots(entry.name));
+    return;
+  }
   loadImage(e.target.value);
   const name = e.target.value.match(/data\d+/);
   if (name) document.getElementById('videoPath').value = `data/${name[0]}.mp4`;
 });
+
+loadFrameIndex();
 
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -166,7 +216,8 @@ function getPos(e) {
 
 function finishSpot() {
   if (current.length !== 4) return;
-  const id = `spot-${nextIdNum++}`;
+  let id;
+  do { id = `spot-${nextIdNum++}`; } while (spots.some((s) => s.id === id));  // 불러온 라벨과 id 가 겹치지 않게
   spots.push({ id, polygon: current.slice() });
   current = [];
   redraw();

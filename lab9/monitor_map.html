@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Control</title>
+<style>
+  :root {
+    --bg: #070b11; --panel: #0c121a; --line: #1b2634; --wall: #aeb8c4;
+    --text: #e9eef4; --dim: #8491a2; --faint: #566274;
+    --green: #22c55e; --green-fill: #16a34a; --red: #f4634a; --amber: #f5a623;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    display: grid; grid-template-rows: 30px minmax(336px, 35vh) minmax(0, 1fr); gap: 8px; padding: 0 12px 10px;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", "Roboto Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--panel); border: 1px solid var(--line); min-width: 0; min-height: 0; }
+
+  /* ── 상단 바 ── */
+  header { display: flex; align-items: center; justify-content: space-between; margin: 0 -12px; padding: 0 16px;
+           background: #0a1017; border-bottom: 1px solid var(--line); font-size: 13.5px; letter-spacing: .06em; }
+  header .title { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  header .title i { width: 4px; height: 15px; background: var(--amber); }
+  header .title span { color: var(--faint); }
+
+  /* ── 요약 패널 + 평면도 ── */
+  .top { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .summary { padding: 11px 20px 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .floor { font-size: 23px; font-weight: 700; letter-spacing: -.01em; }
+  .avail { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 2px; }
+  .k { font-size: 17px; font-weight: 600; }
+  .en { font-size: 11px; color: var(--dim); letter-spacing: .06em; margin-top: 3px; }
+  .big { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .big b { font-size: 62px; font-weight: 800; line-height: .95; letter-spacing: -.03em; display: inline-block; transform-origin: right bottom; }
+  .big span { font-size: 28px; color: var(--dim); font-weight: 500; }
+  .big b.bump { animation: bump .5s ease-out; }
+  @keyframes bump { 0% { transform: scale(1.28); color: var(--amber); } 100% { transform: scale(1); } }
+  .occ { margin-top: 6px; }
+  .occ .lab { font-size: 12px; color: var(--dim); }
+  .occ .pct { font-size: 21px; font-weight: 700; }
+  .meter { height: 10px; margin-top: 5px; background: var(--green); width: 78%; }
+  .meter b { display: block; height: 100%; background: var(--red); width: 0; transition: width .4s; }
+  .summary hr { border: 0; border-top: 1px solid var(--line); margin: 11px 0 9px; width: 100%; }
+  .maptitle { font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+  .legend { display: flex; align-items: center; gap: 12px; font-size: 15px; margin-top: 6px; }
+  .legend i { width: 18px; height: 16px; } .legend i.g { background: var(--green-fill); } .legend i.r { background: var(--red); }
+  .legend b { font-size: 18px; font-weight: 600; margin-left: 4px; }
+
+  .mapwrap { padding: 6px 8px; display: flex; }
+  #map { width: 100%; height: 100%; }
+  #map text { font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  .hall { fill: #0e151e; stroke: var(--wall); stroke-width: 2; }
+  .annex { fill: none; stroke: #7b8696; stroke-width: 1.6; }
+  .ramp .edge { fill: none; stroke: var(--wall); stroke-width: 48; }
+  .ramp .road { fill: none; stroke: #131c27; stroke-width: 44; }
+  .ramp .stripe { fill: none; stroke: #caa24a; stroke-width: 44; stroke-dasharray: 3 5; opacity: .5; }
+  .ramp .mid { fill: none; stroke: #5d6a7a; stroke-width: 1.2; stroke-dasharray: 7 7; }
+  .ramp text { fill: #e9eef4; font-size: 13.5px; font-weight: 600; text-anchor: middle; }
+  .lane { fill: none; stroke: #5d6a7a; stroke-width: 1.3; stroke-dasharray: 8 7; }
+  .flow { fill: none; stroke: #d5dce4; stroke-width: 1.8; }
+  .core rect, .core line { fill: #0b1119; stroke: var(--wall); stroke-width: 1.6; }
+  .core .icon { fill: none; stroke: #c3ccd6; stroke-width: 1.3; }
+  .core text { fill: #dfe5ec; font-size: 11px; text-anchor: middle; }
+  .pillar rect { fill: #0b1119; stroke: #c3ccd6; stroke-width: 1.2; }
+  .pillar text { fill: #f1f4f8; font-size: 11.5px; font-weight: 700; text-anchor: middle; letter-spacing: .02em; }
+  .island { fill: none; stroke: #7b8696; stroke-width: 1.4; }
+  .slot rect { stroke-width: 1.3; transition: fill .3s, stroke .3s; }
+  .slot.occ rect { fill: rgba(244, 99, 74, .2); stroke: #cf6c5c; }
+  .slot.free rect { fill: var(--green-fill); stroke: #4ade80; }
+  .slot.wait rect { fill: rgba(132, 145, 162, .12); stroke: #566274; }
+  #car .body { fill: currentColor; } #car .glass { fill: #2b1a17; }  /* <use> 로 복제되는 쪽은 심볼에 스타일을 줘야 적용된다 */
+  .slot .car { color: #dba297; opacity: .92; }
+  .slot.free .car, .slot.wait .car { display: none; }
+  .slot.live rect { stroke-width: 2; }
+  .slot.live.occ rect { fill: rgba(244, 99, 74, .42); stroke: #ff7a63; }
+  .slot.pulse rect { animation: pulse .9s ease-out; }
+  @keyframes pulse { 0% { stroke: #fff; stroke-width: 5; } 100% { stroke-width: 2; } }
+  .slotid { font-size: 10px; font-weight: 700; text-anchor: middle; fill: var(--dim); transition: fill .3s; }
+  .slotid.free { fill: #4ade80; } .slotid.occ { fill: #ff8a75; }
+  .cone { fill: rgba(214, 228, 245, .2); }
+  .camicon rect, .camicon path { fill: #eef2f6; }
+  .camlabel rect { fill: #0b1119; stroke: #c3ccd6; stroke-width: 1.1; }
+  .camlabel text { fill: #f1f4f8; font-size: 10.5px; font-weight: 600; text-anchor: middle; letter-spacing: .03em; }
+
+  /* ── CCTV 4분할 ── */
+  .feeds { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .feed { display: flex; flex-direction: column; overflow: hidden; }
+  .fh { flex: none; height: 26px; display: flex; align-items: center; gap: 16px; padding: 0 12px; font-size: 12.5px; letter-spacing: .05em; }
+  .fh .chips { display: flex; gap: 14px; }
+  .chip { display: flex; align-items: center; gap: 6px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); transition: background .3s; }
+  .chip.free i { background: var(--green); } .chip.occ i { background: #ff4433; }
+  .fv { position: relative; flex: 1; min-height: 0; background: #000; }
+  .fv video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; background: #05080c; color: var(--dim); font-size: 12.5px; text-align: center; }
+  .loading.err { color: var(--red); padding: 0 20px; }
+
+  #notice { position: fixed; inset: 0; display: none; place-items: center; background: rgba(5, 8, 12, .88); z-index: 10;
+            font-size: 18px; font-weight: 700; text-align: center; padding: 24px; white-space: pre-line; }
+  #notice.click { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><i></i>PARKING CONTROL <span>·</span> MULTI-CAMERA SLOT OCCUPANCY</div>
+</header>
+
+<section class="top">
+  <div class="panel summary">
+    <div class="floor" id="floorName"></div>
+    <div class="avail">
+      <div><div class="k">주차 가능 대수</div><div class="en">AVAILABLE SLOTS</div></div>
+      <div class="big"><b id="available">–</b><span id="total"></span></div>
+    </div>
+    <div class="occ">
+      <div class="lab">점유율</div>
+      <div class="pct mono" id="pct">–</div>
+      <div class="meter"><b id="meter"></b></div>
+    </div>
+    <hr>
+    <div class="maptitle" id="mapTitle"></div>
+    <div class="en">예시 배치</div>
+    <div class="legend"><i class="g"></i>주차 가능 <b class="mono" id="nFree">–</b></div>
+    <div class="legend"><i class="r"></i>주차 중 <b class="mono" id="nOcc">–</b></div>
+  </div>
+
+  <div class="panel mapwrap">
+    <svg id="map" viewBox="0 0 1500 340" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <symbol id="car" viewBox="0 0 22 38">
+          <rect class="body" x="2" y="1" width="18" height="36" rx="6"/>
+          <path class="glass" d="M5.2 11.5 Q11 8.6 16.8 11.5 L15.8 16 Q11 14.6 6.2 16 Z"/>
+          <path class="glass" d="M6.2 25.5 Q11 26.8 15.8 25.5 L16.6 29.5 Q11 31.4 5.4 29.5 Z"/>
+        </symbol>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M1 1 L9 5 L1 9" fill="none" stroke="#d5dce4" stroke-width="1.8"/>
+        </marker>
+      </defs>
+
+      <!-- 출구 / 입구 램프 -->
+      <g class="ramp">
+        <path class="edge" d="M190 82 H116 A89 89 0 0 0 116 260 H190"/><path class="road" d="M192 82 H116 A89 89 0 0 0 116 260 H192"/>
+        <path class="stripe" d="M176 82 H190 M176 260 H190"/>
+        <path class="mid" d="M170 82 H116 A89 89 0 0 0 116 260 H170"/>
+        <text x="150" y="76">← 출구</text>
+        <text x="150" y="254">입구 →</text>
+      </g>
+
+      <rect class="hall" x="190" y="14" width="1184" height="312"/>
+      <path class="annex" d="M1374 40 H1470 V300 H1374 M1374 128 H1432 V196 H1470 M1410 196 V254 H1374"/>
+
+      <!-- 주행로 -->
+      <rect class="lane" x="250" y="98" width="1080" height="146" rx="34"/>
+      <path class="lane" d="M563 98 V244 M885 98 V244"/>
+      <path class="flow" d="M560 98 h44" marker-end="url(#ah)"/><path class="flow" d="M1010 98 h44" marker-end="url(#ah)"/>
+      <path class="flow" d="M640 244 h-44" marker-end="url(#ah)"/><path class="flow" d="M1070 244 h-44" marker-end="url(#ah)"/>
+      <path class="flow" d="M563 196 v-44" marker-end="url(#ah)"/><path class="flow" d="M885 196 v-44" marker-end="url(#ah)"/>
+      <path class="flow" d="M1330 148 v44" marker-end="url(#ah)"/>
+
+      <!-- 코어: 계단 / 엘리베이터 / 계단 -->
+      <g class="core">
+        <rect x="620" y="110" width="220" height="122"/>
+        <line x1="688" y1="110" x2="688" y2="232"/><line x1="772" y1="110" x2="772" y2="232"/>
+        <text x="654" y="146">계단</text><text x="730" y="134">엘리베이터</text><text x="806" y="146">계단</text>
+        <path class="icon" d="M636 210 h9 v-9 h9 v-9 h9 v-9 h9 v36 h-36 z M788 210 h9 v-9 h9 v-9 h9 v-9 h9 v36 h-36 z"/>
+        <path class="icon" d="M702 152 h24 v46 h-24 z M734 152 h24 v46 h-24 z M714 152 v46 M746 152 v46"/>
+      </g>
+
+      <rect class="island" x="296" y="114" width="214" height="108"/>
+      <rect class="island" x="926" y="114" width="214" height="108"/>
+
+      <g id="slots"></g>
+      <g id="pillars"></g>
+      <g id="cams"></g>
+    </svg>
+  </div>
+</section>
+
+<section class="feeds" id="feeds"></section>
+<div id="notice"></div>
+
+<script src="monitor_data.js"></script>
+<script>
+/* ── 화면 구성 설정 ─────────────────────────────────────────────────────────── */
+const FLOOR = { code: 'B3', name: '지하 3층', total: 40 };
+// 화면의 CAM 순서. 각 CAM 은 그 칸(들)이 그려진 영상을 monitor_data.js 에서 찾아 쓴다.
+const FEEDS = [
+  { cam: 'CAM 01', spots: ['C16'] },
+  { cam: 'CAM 02', spots: ['C14', 'C15'] },
+  { cam: 'CAM 03', spots: ['C18'] },
+  { cam: 'CAM 04', spots: ['C19'] },
+];
+// 영상으로 감시하는 칸이 평면도의 어느 자리인지 (행 + 왼쪽부터 순번). 나머지 자리는 '주차 중'으로 고정.
+const LIVE_AT = { C16: 'A2', C14: 'A10', C15: 'A11', C18: 'C2', C19: 'C9' };
+// 평면도의 주차 자리 40개: A = 위쪽 벽, B = 가운데 두 섬, C = 아래쪽 벽
+const ROWS = [
+  { key: 'A', y: 24, h: 56, flip: true, xs: [290, 332, 470, 512, 660, 702, 744, 900, 942, 1100, 1142] },
+  { key: 'B', y: 118, h: 50, flip: false, xs: [300, 342, 384, 426, 468] },
+  { key: 'B', y: 168, h: 50, flip: true, xs: [300, 342, 384, 426, 468] },
+  { key: 'B', y: 118, h: 50, flip: false, xs: [930, 972, 1014, 1056, 1098] },
+  { key: 'B', y: 168, h: 50, flip: true, xs: [930, 972, 1014, 1056, 1098] },
+  { key: 'C', y: 260, h: 56, flip: false, xs: [290, 332, 470, 512, 554, 820, 862, 1100, 1142] },
+];
+const SLOT_W = 38;
+const PILLARS = [['A01', 264, 36], ['A02', 444, 36], ['A03', 634, 36], ['A04', 874, 36], ['A05', 1074, 36],
+                 ['B01', 532, 124], ['B02', 730, 104], ['B03', 904, 124], ['B04', 1162, 124],
+                 ['C01', 444, 304], ['C02', 794, 304], ['C03', 1074, 304], ['C04', 1206, 304]];
+const CAM_POS = [[258, 100], [1262, 100], [258, 242], [1262, 242]];  // 평면도 위 카메라 위치 (FEEDS 순서)
+
+const DATA = window.MONITOR_DATA;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svg = (tag, attrs, parent) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+function notice(text, onClick) {
+  const n = $('notice'); n.textContent = text; n.style.display = 'grid'; n.className = onClick ? 'click' : '';
+  n.onclick = onClick ? () => { n.style.display = 'none'; onClick(); } : null;
+}
+
+/* ── 박스 색 읽기 (monitor.html 과 같은 방식) ───────────────────────────────────
+   영상에는 칸마다 테두리가 이미 그려져 있다 (초록 = 공석, 빨강 = 점유). 지금 화면에 나오는
+   프레임에서 그 테두리 색을 직접 읽어 상태를 정하므로, 지도와 숫자는 항상 영상의 박스와 일치한다. */
+const SEARCH = 12;      // 테두리를 찾는 반경(px): 흔들림 보정으로 테두리가 라벨 위치에서 조금 움직인다
+const SAMPLE_GAP = 6;   // 테두리를 따라 이 간격(px)으로 표본점을 둔다
+const READ_EVERY = 100; // 색을 읽는 주기(ms)
+const CONFIRM = 2;      // 연속으로 이만큼 같은 색이 읽혀야 상태를 바꾼다
+
+function distToSegment(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+const edgesOf = (poly) => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]);
+
+function prepareReader(cam) {
+  const xs = cam.spots.flatMap((s) => s.polygon.map((p) => p[0])), ys = cam.spots.flatMap((s) => s.polygon.map((p) => p[1]));
+  cam.bbox = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  const x = Math.max(0, cam.bbox.x0 - SEARCH - 2), y = Math.max(0, cam.bbox.y0 - SEARCH - 2);
+  const w = Math.min(cam.width, cam.bbox.x1 + SEARCH + 2) - x, h = Math.min(cam.height, cam.bbox.y1 + SEARCH + 2) - y;
+  cam.region = { x, y, w, h };  // 칸들이 들어 있는 부분만 읽는다
+  cam.canvas = document.createElement('canvas'); cam.canvas.width = w; cam.canvas.height = h;
+  cam.ctx = cam.canvas.getContext('2d', { willReadFrequently: true });
+  for (const spot of cam.spots) {
+    const all = [], own = [];
+    for (const [a, b] of edgesOf(spot.polygon)) {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let d = 0; d < len; d += SAMPLE_GAP) {
+        const px = a[0] + ((b[0] - a[0]) * d) / len, py = a[1] + ((b[1] - a[1]) * d) / len;
+        all.push([px - x, py - y]);
+        // 옆 칸과 맞닿은 변은 옆 칸 색으로 그려져 있을 수 있으니 판정에서 뺀다
+        const nearOther = cam.spots.some((o) => o !== spot && edgesOf(o.polygon).some(([c, e]) => distToSegment(px, py, c, e) < SEARCH + 4));
+        if (!nearOther) own.push([px - x, py - y]);
+      }
+    }
+    spot.points = own.length >= 12 ? own : all;
+  }
+}
+
+// 각 칸이 점유(빨강)인지 읽는다: 초록 테두리가 보이면 공석, 안 보이면 점유
+function readSpots(cam) {
+  const { x, y, w, h } = cam.region, v = cam.video;
+  const kx = v.videoWidth / cam.width, ky = v.videoHeight / cam.height;
+  cam.ctx.drawImage(v, x * kx, y * ky, w * kx, h * ky, 0, 0, w, h);
+  const px = cam.ctx.getImageData(0, 0, w, h).data;
+  const greenNear = (cx, cy) => {
+    for (let dy = -SEARCH; dy <= SEARCH; dy += 2) {
+      const yy = Math.round(cy + dy); if (yy < 0 || yy >= h) continue;
+      for (let dx = -SEARCH; dx <= SEARCH; dx += 2) {
+        const xx = Math.round(cx + dx); if (xx < 0 || xx >= w) continue;
+        const i = 4 * (yy * w + xx), r = px[i], g = px[i + 1], b = px[i + 2];
+        if (g > 140 && g - r > 60 && g - b > 60) return true;
+      }
+    }
+    return false;
+  };
+  return cam.spots.map((spot) => {
+    let hits = 0;
+    for (const [cx, cy] of spot.points) if (greenNear(cx, cy)) hits++;
+    return hits / spot.points.length < 0.5;
+  });
+}
+
+/* ── 화면 만들기 ──────────────────────────────────────────────────────────── */
+function buildMap() {
+  const slots = {}, count = {};
+  for (const row of ROWS) {
+    for (const x of row.xs) {
+      count[row.key] = (count[row.key] || 0) + 1;
+      const g = svg('g', { class: 'slot occ', transform: `translate(${x} ${row.y})` }, $('slots'));
+      svg('rect', { width: SLOT_W, height: row.h, rx: 2 }, g);
+      svg('use', { class: 'car', href: '#car', x: (SLOT_W - 22) / 2, y: (row.h - 38) / 2, width: 22, height: 38,
+                   transform: row.flip ? `rotate(180 ${SLOT_W / 2} ${row.h / 2})` : '' }, g);
+      slots[row.key + count[row.key]] = { g, x, y: row.y, w: SLOT_W, h: row.h, row: row.key };
+    }
+  }
+  for (const [name, x, y] of PILLARS) {
+    const g = svg('g', { class: 'pillar', transform: `translate(${x} ${y})` }, $('pillars'));
+    svg('rect', { x: -17, y: -9, width: 34, height: 18, rx: 1.5 }, g);
+    svg('text', { y: 4 }, g).textContent = name;
+  }
+  return slots;
+}
+
+function drawCamera(index, name, targets) {
+  const [cx, cy] = CAM_POS[index];
+  const tx = targets.reduce((a, s) => a + s.x + s.w / 2, 0) / targets.length, ty = targets.reduce((a, s) => a + s.y + s.h / 2, 0) / targets.length;
+  const len = Math.hypot(tx - cx, ty - cy), ux = (tx - cx) / len, uy = (ty - cy) / len;
+  const half = 24 + 21 * (targets.length - 1), bx = tx + ux * 14, by = ty + uy * 14;  // 시야 원뿔: 카메라 → 감시 칸
+  svg('polygon', { class: 'cone', points: `${cx},${cy} ${bx - uy * half},${by + ux * half} ${bx + uy * half},${by - ux * half}` }, $('cams'));
+  const icon = svg('g', { class: 'camicon', transform: `translate(${cx} ${cy}) rotate(${(Math.atan2(uy, ux) * 180) / Math.PI})` }, $('cams'));
+  svg('rect', { x: -8, y: -4.5, width: 11, height: 9, rx: 1.5 }, icon);
+  svg('path', { d: 'M3 -2 L8 -5 V5 L3 2 Z' }, icon);
+  const left = cx < 750, lx = left ? cx - 38 : cx + 38;
+  const label = svg('g', { class: 'camlabel', transform: `translate(${lx} ${cy})` }, $('cams'));
+  svg('rect', { x: -25, y: -9, width: 50, height: 18, rx: 1.5 }, label);
+  svg('text', { y: 4 }, label).textContent = name;
+}
+
+function setNumber(node, text) {
+  if (node.textContent === text) return;
+  node.textContent = text;
+  node.classList.remove('bump'); void node.offsetWidth; node.classList.add('bump');
+}
+
+function start() {
+  $('floorName').textContent = `${FLOOR.code} · ${FLOOR.name}`;
+  $('mapTitle').textContent = `${FLOOR.code} PARKING MAP`;
+  $('total').textContent = `/ ${FLOOR.total}`;
+  const slots = buildMap();
+  if (Object.keys(slots).length !== FLOOR.total) return notice(`평면도의 자리 수(${Object.keys(slots).length})가 전체 면수(${FLOOR.total})와 다릅니다.`);
+
+  // CAM 마다 영상을 찾고, 감시 칸을 평면도 자리에 연결한다
+  const cams = [];
+  for (const [i, feed] of FEEDS.entries()) {
+    const cam = DATA.cameras.find((c) => c.spots.some((s) => s.id === feed.spots[0]));
+    if (!cam) return notice(`${feed.cam}: ${feed.spots[0]} 칸이 그려진 영상이 monitor_data.js 에 없습니다.\npython3 build_monitor.py 를 다시 실행해 보세요.`);
+    cam.label = feed.cam;
+    for (const spot of cam.spots) {
+      spot.slot = slots[LIVE_AT[spot.id]];
+      if (!spot.slot) return notice(`${spot.id} 칸의 평면도 자리가 LIVE_AT 에 없습니다.`);
+      spot.state = null; spot.pending = null; spot.pendingCount = 0;
+      spot.slot.g.setAttribute('class', 'slot live wait');
+      const s = spot.slot;
+      spot.slotId = svg('text', { class: 'slotid', x: s.x + s.w / 2, y: s.row === 'C' ? s.y - 5 : s.y + s.h + 12 }, $('slots'));
+      spot.slotId.textContent = spot.id;
+    }
+    drawCamera(i, feed.cam, cam.spots.map((s) => s.slot));
+    cams.push(cam);
+  }
+  const liveSpots = cams.flatMap((c) => c.spots);
+  const fixedOccupied = FLOOR.total - liveSpots.length;  // 영상으로 보지 않는 자리는 모두 주차 중
+
+  // CCTV 타일
+  for (const cam of cams) {
+    const tile = el('div', 'panel feed'), head = el('div', 'fh mono'), chips = el('span', 'chips');
+    for (const spot of cam.spots) { spot.chip = el('span', 'chip'); spot.chip.append(el('i'), spot.id); chips.appendChild(spot.chip); }
+    head.append(el('span', null, cam.label), chips);
+    cam.view = el('div', 'fv');
+    cam.video = el('video'); cam.video.muted = true; cam.video.playsInline = true; cam.video.preload = 'auto';
+    cam.loading = el('div', 'loading', '영상 연결 중…');
+    cam.view.append(cam.video, cam.loading);
+    tile.append(head, cam.view); $('feeds').appendChild(tile);
+    prepareReader(cam);
+  }
+
+  // 타일이 영상보다 가로로 길어 위아래가 잘린다 — 감시 칸이 화면 안에 오도록 보여줄 부분을 맞춘다
+  function frameFeeds() {
+    for (const cam of cams) {
+      const tw = cam.view.clientWidth, th = cam.view.clientHeight;
+      if (!tw || !th) continue;
+      const scale = Math.max(tw / cam.width, th / cam.height);
+      const overX = cam.width * scale - tw, overY = cam.height * scale - th;
+      const fx = (cam.bbox.x0 + cam.bbox.x1) / 2, fy = (cam.bbox.y0 + cam.bbox.y1) / 2 - 0.06 * cam.height;  // 칸보다 조금 위(차량 쪽)를 중심으로
+      const px = overX > 1 ? Math.max(0, Math.min(1, (fx * scale - tw / 2) / overX)) : 0.5;
+      const py = overY > 1 ? Math.max(0, Math.min(1, (fy * scale - th / 2) / overY)) : 0.5;
+      cam.video.style.objectPosition = `${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%`;
+    }
+  }
+  frameFeeds(); window.addEventListener('resize', frameFeeds);
+
+  function showSpot(spot, occupied) {
+    const first = spot.state === null, cls = occupied ? 'occ' : 'free';
+    spot.state = occupied;
+    spot.chip.className = `chip ${cls}`;
+    spot.slotId.setAttribute('class', `slotid ${cls}`);
+    spot.slot.g.setAttribute('class', `slot live ${cls}`);
+    if (!first) { void spot.slot.g.getBoundingClientRect(); spot.slot.g.classList.add('pulse'); }
+  }
+
+  function updateSummary() {
+    if (liveSpots.some((s) => s.state === null)) return;  // 아직 읽기 전
+    const free = liveSpots.filter((s) => !s.state).length, occupied = FLOOR.total - free;
+    setNumber($('available'), String(free));
+    $('pct').textContent = `${((100 * occupied) / FLOOR.total).toFixed(1)}%`;
+    $('meter').style.width = `${(100 * occupied) / FLOOR.total}%`;
+    $('nFree').textContent = String(free); $('nOcc').textContent = String(occupied);
+  }
+
+  let lastRead = 0, readFailed = false, running = false;
+  function tick(now) {
+    if (running && now - lastRead >= READ_EVERY && !readFailed) {
+      lastRead = now;
+      for (const cam of cams) {
+        if (cam.video.readyState < 2) continue;
+        let reading;
+        try { reading = readSpots(cam); } catch (e) {
+          readFailed = true; console.error(e);
+          notice('영상 화면을 읽을 수 없습니다 — 파일을 직접 열지 말고 서버 주소(http://…/monitor_map.html)로 열어 주세요.');
+          break;
+        }
+        cam.spots.forEach((spot, i) => {
+          if (reading[i] === spot.state) { spot.pendingCount = 0; return; }
+          if (reading[i] === spot.pending) spot.pendingCount++; else { spot.pending = reading[i]; spot.pendingCount = 1; }
+          if (spot.pendingCount >= CONFIRM) { spot.pendingCount = 0; showSpot(spot, reading[i]); }
+        });
+      }
+      updateSummary();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // 영상을 통째로 받아 메모리에서 재생한다: 단순 정적 서버(Range 미지원)에서도 처음으로 되감기가 되고,
+  // 네 영상이 모두 준비된 뒤 동시에 시작할 수 있다.
+  async function load(cam) {
+    try {
+      // no-cache: 영상 파일을 바꿨을 때 브라우저가 캐시에 남은 예전 영상을 쓰지 않도록, 매번 서버에 변경 여부를 확인한다
+      const res = await fetch(cam.src, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const size = Number(res.headers.get('Content-Length')) || 0, reader = res.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        cam.loading.textContent = size ? `영상 연결 중… ${Math.round((100 * got) / size)}%` : '영상 연결 중…';
+      }
+      cam.video.src = URL.createObjectURL(new Blob(parts, { type: res.headers.get('Content-Type') || 'video/mp4' }));
+      await new Promise((ok, fail) => { cam.video.oncanplay = ok; cam.video.onerror = () => fail(new Error('재생할 수 없는 영상 형식')); });
+      cam.video.oncanplay = null;
+    } catch (e) {
+      cam.loading.className = 'loading err'; cam.loading.textContent = `영상을 불러오지 못했습니다 (${e.message})`;
+      throw e;
+    }
+  }
+
+  // 네 영상은 길이가 다르다. 가장 짧은 영상이 끝나면 모두 처음으로 되돌려 같은 시각에서 다시 시작한다.
+  let restarting = false;
+  async function restartAll() {
+    if (restarting) return;
+    restarting = true;
+    for (const cam of cams) { cam.video.pause(); cam.video.currentTime = 0; }
+    await Promise.all(cams.map((cam) => cam.video.play().catch(() => {})));
+    restarting = false;
+  }
+
+  async function playAll() {
+    await Promise.all(cams.map((cam) => cam.video.play()));
+    for (const cam of cams) cam.loading.remove();
+    running = true;
+  }
+
+  Promise.all(cams.map(load)).then(() => {
+    for (const cam of cams) cam.video.addEventListener('ended', restartAll);
+    return playAll();
+  }).catch((e) => {
+    if (e && e.name === 'NotAllowedError') notice('화면을 클릭하면 영상이 시작됩니다', playAll);  // 자동재생이 막힌 경우
+    else console.error(e);
+  });
+}
+
+if (!DATA) notice('monitor_data.js 가 없습니다 — python3 build_monitor.py 를 먼저 실행하세요.');
+else start();
+</script>
+</body>
+</html>

@@ -19,10 +19,28 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
+from calibrate_spots import grab_frame
+
 VEHICLE_CLASSES = {2, 3, 5, 7}  # coco: car, motorcycle, bus, truck
 CONF_THRESH = 0.35
 OVERLAP_THRESH = 0.60  # fraction of a spot's polygon area a vehicle box must cover to count as occupying it
 MODEL_PATH = Path(__file__).parent / "models" / "yolov8n.pt"
+
+
+def place_spot(spot, frame_shape, H=None):
+    """Set the spot's polygon/mask/area in current-frame coordinates.
+
+    H maps labeling-frame coordinates to the current frame (None = camera did not move).
+    """
+    h, w = frame_shape[:2]
+    poly = spot["ref_polygon"]
+    if H is not None:
+        poly = cv2.perspectiveTransform(poly.reshape(-1, 1, 2), H).reshape(-1, 2)
+    spot["polygon"] = np.round(poly).astype(np.int32)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillPoly(mask, [spot["polygon"]], 255)
+    spot["mask"] = mask
+    spot["area"] = cv2.countNonZero(mask)
 
 
 def load_spots(spots_path: Path, frame_shape):
@@ -32,12 +50,67 @@ def load_spots(spots_path: Path, frame_shape):
     sx, sy = w / calib_w, h / calib_h
     spots = []
     for s in data["spots"]:
-        poly = np.array([[round(x * sx), round(y * sy)] for x, y in s["polygon"]], dtype=np.int32)
-        mask = np.zeros((h, w), dtype=np.uint8)
-        cv2.fillPoly(mask, [poly], 255)
-        area = cv2.countNonZero(mask)
-        spots.append({"id": s["id"], "polygon": poly, "mask": mask, "area": area, "occupied_hits": 0, "checked": 0})
-    return spots
+        ref = np.array([[round(x * sx), round(y * sy)] for x, y in s["polygon"]], dtype=np.float32)
+        spot = {"id": s["id"], "ref_polygon": ref, "occupied_hits": 0, "checked": 0, "changes": []}
+        place_spot(spot, frame_shape)
+        spots.append(spot)
+    return spots, float(data.get("calibration_time_s", 0.0))
+
+
+class Stabilizer:
+    """Tracks how the camera has moved relative to the frame the spots were labeled on.
+
+    폴리곤은 라벨링 프레임 한 장 위에 그려지므로, 촬영 중 카메라가 움직이면(손으로 든
+    영상 등) 그대로 쓸 수 없다. 샘플 프레임마다 라벨링 프레임과 ORB 특징점을 매칭해
+    호모그래피(라벨링 프레임 → 현재 프레임)를 구하고, 그걸로 폴리곤을 옮긴다. 지나가는
+    차 위의 특징점은 RANSAC 이 outlier 로 버린다. 추정이 불안정한 프레임(큰 차가 화면을
+    가리는 등)은 직전의 정상 추정값을 그대로 쓴다.
+    """
+
+    MIN_INLIERS = 40
+
+    def __init__(self, ref_frame):
+        self.orb = cv2.ORB_create(4000)
+        self.clahe = cv2.createCLAHE(3.0, (8, 8))  # 어두운 지하주차장에서 특징점을 더 얻기 위함
+        self.matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+        self.ref_kp, self.ref_des = self._features(ref_frame)
+        h, w = ref_frame.shape[:2]
+        self.corners = np.float32([[0, 0], [w, 0], [w, h], [0, h]]).reshape(-1, 1, 2)
+        self.max_shift = 0.25 * float(np.hypot(w, h))
+        self.H = np.eye(3)
+        self.failures = 0
+
+    def _features(self, frame):
+        gray = self.clahe.apply(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+        return self.orb.detectAndCompute(gray, None)
+
+    def update(self, frame):
+        H = self._estimate(frame)
+        if H is None:
+            self.failures += 1
+        else:
+            self.H = H
+        return self.H
+
+    def _estimate(self, frame):
+        kp, des = self._features(frame)
+        if des is None or self.ref_des is None:
+            return None
+        matches = self.matcher.match(self.ref_des, des)
+        if len(matches) < self.MIN_INLIERS:
+            return None
+        src = np.float32([self.ref_kp[m.queryIdx].pt for m in matches])
+        dst = np.float32([kp[m.trainIdx].pt for m in matches])
+        H, inliers = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
+        if H is None or int(inliers.sum()) < self.MIN_INLIERS:
+            return None
+        # 말이 안 되는 추정(화면이 뒤집히거나 크게 날아가는 경우)은 버린다
+        moved = cv2.perspectiveTransform(self.corners, H)
+        if not cv2.isContourConvex(moved.astype(np.float32)):
+            return None
+        if float(np.linalg.norm(moved - self.corners, axis=2).max()) > self.max_shift:
+            return None
+        return H
 
 
 def main():
@@ -51,6 +124,17 @@ def main():
                     help="fraction of a spot a vehicle box must cover to occupy it (default: %(default)s)")
     ap.add_argument("--enter-sec", type=float, default=1.0,
                     help="seconds a spot must stay detected before the display marks it occupied (default: %(default)s)")
+    ap.add_argument("--model", type=Path, default=MODEL_PATH,
+                    help="YOLO weights for vehicle detection (default: %(default)s)")
+    ap.add_argument("--imgsz", type=int, default=640, help="YOLO inference size (default: %(default)s)")
+    ap.add_argument("--stabilize", action="store_true",
+                    help="follow camera motion: re-align the spot polygons to every sampled frame "
+                         "(for videos where the camera is not perfectly fixed)")
+    ap.add_argument("--zone", default="B4", help="zone name shown in the annotated banner (default: %(default)s)")
+    ap.add_argument("--capacity", type=int, default=12,
+                    help="count the banner starts from before subtracting occupied spots (default: %(default)s)")
+    ap.add_argument("--no-banner", action="store_true",
+                    help="leave the available-count banner out of the annotated video")
     args = ap.parse_args()
 
     out_path = args.out or Path("results") / f"{args.video.stem}.json"
@@ -67,10 +151,15 @@ def main():
     ok, first = cap.read()
     if not ok:
         raise SystemExit("empty video")
-    spots = load_spots(args.spots, first.shape)
+    spots, calib_time = load_spots(args.spots, first.shape)
+
+    stabilizer = None
+    if args.stabilize:
+        # 라벨링에 쓴 프레임을 같은 방식(calibrate_spots.grab_frame)으로 다시 꺼내 기준으로 삼는다
+        stabilizer = Stabilizer(grab_frame(args.video, calib_time))
 
     device = 0 if torch.cuda.is_available() else "cpu"
-    model = YOLO(str(MODEL_PATH))
+    model = YOLO(str(args.model))
 
     writer = None
     if args.annotate:
@@ -105,8 +194,13 @@ def main():
             break
 
         if frame_idx % stride == 0:
+            if stabilizer is not None:
+                H = stabilizer.update(frame)
+                for s in spots:
+                    place_spot(s, frame.shape, H)
+
             result = model.predict(frame, classes=list(VEHICLE_CLASSES), conf=CONF_THRESH,
-                                    device=device, verbose=False)[0]
+                                    imgsz=args.imgsz, device=device, verbose=False)[0]
             boxes = result.boxes.xyxy.cpu().numpy() if len(result.boxes) else np.empty((0, 4))
 
             frame_occupied = np.zeros(len(spots), dtype=bool)
@@ -130,6 +224,7 @@ def main():
                     s["occupied_hits"] += 1
 
             for i in range(len(spots)):
+                was_occupied = display_occupied[i]
                 if frame_occupied[i]:
                     hit_streak[i] += 1
                     miss_streak[i] = 0
@@ -140,6 +235,9 @@ def main():
                     miss_streak[i] += 1
                     if miss_streak[i] > sustain_samples:
                         display_occupied[i] = False
+                if display_occupied[i] != was_occupied:
+                    # 화면 표시가 바뀐 시각 (위 완충 때문에 실제보다 enter-sec / 3.5초쯤 늦다)
+                    spots[i]["changes"].append({"t": round(frame_idx / src_fps, 1), "occupied": display_occupied[i]})
 
             processed += 1
 
@@ -156,16 +254,17 @@ def main():
                 cv2.putText(vis, str(s["id"]), (cx - id_w // 2, cy + id_h // 2),
                             cv2.FONT_HERSHEY_SIMPLEX, 2.0, color, 4)
 
-            live_available = 12 - sum(display_occupied)  # 기준 12대에서 점유된 칸 수만큼 차감
-            banner_text = f"B4  주차가능대수  {live_available}대"
-            font, font_scale, font_thickness = cv2.FONT_HERSHEY_SIMPLEX, 2.2, 5
-            pad_x, pad_y = 24, 24
-            (text_w, text_h), baseline = cv2.getTextSize(banner_text, font, font_scale, font_thickness)
-            banner_w, banner_h = text_w + pad_x * 2, text_h + baseline + pad_y * 2
-            overlay = vis.copy()
-            cv2.rectangle(overlay, (0, 0), (banner_w, banner_h), (30, 30, 30), -1)
-            cv2.addWeighted(overlay, 0.75, vis, 0.25, 0, dst=vis)
-            cv2.putText(vis, banner_text, (pad_x, pad_y + text_h), font, font_scale, (255, 255, 255), font_thickness)
+            if not args.no_banner:
+                live_available = args.capacity - sum(display_occupied)  # 기준 대수에서 점유된 칸 수만큼 차감
+                banner_text = f"{args.zone}  주차가능대수  {live_available}대"
+                font, font_scale, font_thickness = cv2.FONT_HERSHEY_SIMPLEX, 2.2, 5
+                pad_x, pad_y = 24, 24
+                (text_w, text_h), baseline = cv2.getTextSize(banner_text, font, font_scale, font_thickness)
+                banner_w, banner_h = text_w + pad_x * 2, text_h + baseline + pad_y * 2
+                overlay = vis.copy()
+                cv2.rectangle(overlay, (0, 0), (banner_w, banner_h), (30, 30, 30), -1)
+                cv2.addWeighted(overlay, 0.75, vis, 0.25, 0, dst=vis)
+                cv2.putText(vis, banner_text, (pad_x, pad_y + text_h), font, font_scale, (255, 255, 255), font_thickness)
             writer.write(vis)
 
         frame_idx += 1
@@ -174,9 +273,11 @@ def main():
     if writer is not None:
         writer.release()
 
-    for s in spots:
+    for i, s in enumerate(spots):
         s["occupied_fraction"] = s["occupied_hits"] / s["checked"] if s["checked"] else 0.0
         s["occupied"] = s["occupied_fraction"] >= 0.5
+        # 클립 도중 차가 들어오거나 나가면, 다수결(occupied)과 클립이 끝날 때의 상태가 다르다
+        s["occupied_at_end"] = bool(display_occupied[i])
 
     occupied_count = sum(1 for s in spots if s["occupied"])
     available_count = len(spots) - occupied_count
@@ -184,12 +285,18 @@ def main():
     summary = {
         "video": str(args.video),
         "spots_file": str(args.spots),
+        "model": args.model.name,
+        "imgsz": args.imgsz,
+        "stabilize": args.stabilize,
+        # 카메라 추정에 실패해 직전 값을 재사용한 샘플 수 — 많으면 폴리곤 위치를 믿기 어렵다
+        "stabilize_failed_samples": stabilizer.failures if stabilizer else None,
         "frames_processed": processed,
         "total_spots": len(spots),
         "occupied": occupied_count,
         "available": available_count,
         "spots": [
-            {"id": s["id"], "occupied": s["occupied"], "occupied_fraction": round(s["occupied_fraction"], 2)}
+            {"id": s["id"], "occupied": s["occupied"], "occupied_fraction": round(s["occupied_fraction"], 2),
+             "occupied_at_end": s["occupied_at_end"], "changes": s["changes"]}
             for s in spots
         ],
     }
@@ -197,6 +304,12 @@ def main():
 
     print(f"{args.video.name}: total={len(spots)} occupied={occupied_count} available={available_count} "
           f"[{processed} frames sampled]")
+    changed = [s for s in spots if s["occupied"] != s["occupied_at_end"]]
+    if changed:
+        print("   state at end of clip differs from the majority vote: "
+              + ", ".join(f"{s['id']} ({'occupied' if s['occupied_at_end'] else 'empty'} at end)" for s in changed))
+    if stabilizer and stabilizer.failures:
+        print(f"   camera alignment failed on {stabilizer.failures}/{processed} sampled frames (previous alignment reused)")
     print(f"-> {out_path}")
     if args.annotate:
         print(f"-> {args.annotate}")

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주차 관제 모니터링</title>
+<style>
+  :root {
+    --bg: #090d12; --panel: #111821; --panel-2: #0d131b; --line: #1e2a38;
+    --text: #e8eef5; --dim: #8593a5; --faint: #56637a;
+    --green: #2fd36b; --green-bg: rgba(47, 211, 107, .14);
+    --red: #ff4d4f; --red-bg: rgba(255, 77, 79, .14);
+    --accent: #4cc2ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .mono { font-family: ui-monospace, "SF Mono", Consolas, "Roboto Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  /* ── 상단 바 ── */
+  header {
+    flex: none; height: 52px; padding: 0 20px; display: flex; align-items: center; gap: 14px;
+    background: var(--panel-2); border-bottom: 1px solid var(--line);
+  }
+  .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #06121c;
+          display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  header h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+  header .site { color: var(--dim); font-size: 13px; padding-left: 14px; border-left: 1px solid var(--line); }
+  header .right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .live { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--green); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: blink 1.6s infinite; }
+  .live.off { color: var(--faint); } .live.off i { background: var(--faint); animation: none; }
+  #clock { font-size: 14px; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* ── 구역별 주차가능대수 ── */
+  .kpis { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; padding: 12px 20px; }
+  .zone { background: linear-gradient(90deg, rgba(47, 211, 107, .12), var(--panel) 65%); border: 1px solid #24503a; border-radius: 10px;
+          padding: 12px 22px 14px; transition: border-color .3s, background .3s; }
+  .zone.full { background: linear-gradient(90deg, rgba(255, 77, 79, .12), var(--panel) 65%); border-color: #5a2a2b; }
+  .zone .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .zone .name { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+  .zone .label { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .zone .sub { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
+  .zone .figure { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .zone .value { font-size: 62px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--green);
+                 display: inline-block; transform-origin: right bottom; transition: color .3s; }
+  .zone.full .value { color: var(--red); }
+  .zone .cap { font-size: 20px; font-weight: 600; color: var(--dim); }
+  .value.bump { animation: bump .5s ease-out; }
+  @keyframes bump { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .bar { height: 6px; border-radius: 3px; background: var(--red-bg); margin-top: 12px; overflow: hidden; }
+  .bar b { display: block; height: 100%; width: 0; background: var(--green); border-radius: 3px; transition: width .4s; }
+
+  /* ── 본문: CCTV 4분할 + 주차면 현황 ── */
+  main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 20px 16px; }
+  .grid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+  .cam { position: relative; min-height: 0; min-width: 0; background: #000; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+         transition: box-shadow .3s, border-color .3s; }
+  .cam video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .cam.flash-green { border-color: var(--green); box-shadow: 0 0 0 2px var(--green), 0 0 26px rgba(47, 211, 107, .45); }
+  .cam.flash-red { border-color: var(--red); box-shadow: 0 0 0 2px var(--red), 0 0 26px rgba(255, 77, 79, .45); }
+  .ov { position: absolute; display: flex; align-items: center; gap: 8px; font-size: 12.5px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  .ov.tl { top: 10px; left: 12px; } .ov.tr { top: 10px; right: 12px; } .ov.bl { bottom: 10px; left: 12px; gap: 6px; }
+  .tag { background: rgba(8, 12, 18, .78); border: 1px solid rgba(255, 255, 255, .14); border-radius: 5px; padding: 3px 8px; font-weight: 700; letter-spacing: .04em; }
+  .tag.zn { color: var(--accent); font-weight: 600; letter-spacing: 0; }
+  .rec { display: flex; align-items: center; gap: 6px; color: #ff6b6b; font-weight: 700; letter-spacing: .08em; font-size: 11.5px; }
+  .rec i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; animation: blink 1.2s infinite; }
+  .ts { color: #dfe6ee; background: rgba(8, 12, 18, .6); border-radius: 4px; padding: 2px 7px; font-size: 12px; }
+  .chip { display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 11px 4px 9px; font-weight: 700; font-size: 13px;
+          background: rgba(8, 12, 18, .82); border: 1px solid var(--faint); color: var(--dim); text-shadow: none; }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .chip.empty { color: var(--green); border-color: rgba(47, 211, 107, .55); } .chip.empty i { background: var(--green); }
+  .chip.occupied { color: var(--red); border-color: rgba(255, 77, 79, .55); } .chip.occupied i { background: var(--red); }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; background: #05080c; color: var(--dim); font-size: 13px; text-align: center; }
+  .loading.err { color: var(--red); padding: 0 24px; }
+
+  aside { flex: none; width: 300px; display: flex; min-height: 0; }
+  .panel { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; }
+  .panel h2 { flex: none; margin: 0; padding: 11px 14px; font-size: 13px; font-weight: 700; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .rows { overflow-y: auto; min-height: 0; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid rgba(30, 42, 56, .6); font-size: 14px; }
+  .row .id { font-weight: 800; width: 42px; }
+  .row .where { color: var(--dim); font-size: 12px; flex: 1; }
+  .state { font-weight: 700; font-size: 12.5px; border-radius: 5px; padding: 3px 9px; color: var(--dim); background: rgba(133, 147, 165, .12); }
+  .state.empty { color: var(--green); background: var(--green-bg); } .state.occupied { color: var(--red); background: var(--red-bg); }
+
+  #notice { position: fixed; inset: 0; display: none; place-items: center; background: rgba(5, 8, 12, .85); z-index: 10;
+            font-size: 18px; font-weight: 700; text-align: center; padding: 24px; }
+  #notice.click { cursor: pointer; }
+
+  @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .kpis { grid-auto-flow: row; }
+    main { flex-direction: column; } .grid { flex: none; grid-template-rows: none; } .cam { aspect-ratio: 16 / 9; }
+    aside { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">P</div>
+  <h1>주차 관제 모니터링</h1>
+  <span class="site" id="site"></span>
+  <div class="right">
+    <span class="live off" id="live"><i></i>LIVE</span>
+    <span class="mono" id="clock"></span>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <aside><div class="panel"><h2>주차면 현황</h2><div class="rows" id="spotRows"></div></div></aside>
+</main>
+
+<div id="notice"></div>
+
+<script src="monitor_data.js"></script>
+<script>
+const DATA = window.MONITOR_DATA;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pad = (n) => String(n).padStart(2, '0');
+const clockText = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+function notice(text, onClick) {
+  const n = $('notice'); n.textContent = text; n.style.display = 'grid'; n.className = onClick ? 'click' : '';
+  n.onclick = onClick ? () => { n.style.display = 'none'; onClick(); } : null;
+}
+
+/* ── 박스 색 읽기 ──────────────────────────────────────────────────────────────
+   영상에는 칸마다 테두리가 이미 그려져 있다 (초록 = 공석, 빨강 = 점유). 지금 화면에 나오는
+   프레임에서 그 테두리 색을 직접 읽어 상태를 정하므로, 숫자는 항상 화면의 박스와 일치한다.
+   (재생 시각으로 미리 계산해 두는 방식은 쓰지 않는다 — 재인코딩 없이 자른 영상은 브라우저마다
+   시작 지점이 달라서 시각이 어긋난다.) */
+const SEARCH = 12;      // 테두리를 찾는 반경(px): 흔들림 보정으로 테두리가 라벨 위치에서 조금 움직인다
+const SAMPLE_GAP = 6;   // 테두리를 따라 이 간격(px)으로 표본점을 둔다
+const READ_EVERY = 100; // 색을 읽는 주기(ms)
+const CONFIRM = 2;      // 연속으로 이만큼 같은 색이 읽혀야 상태를 바꾼다 (탐색 중간 프레임 등 무시)
+
+function distToSegment(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+const edgesOf = (poly) => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]);
+
+function prepareReader(cam) {
+  const xs = cam.spots.flatMap((s) => s.polygon.map((p) => p[0])), ys = cam.spots.flatMap((s) => s.polygon.map((p) => p[1]));
+  const x = Math.max(0, Math.min(...xs) - SEARCH - 2), y = Math.max(0, Math.min(...ys) - SEARCH - 2);
+  const w = Math.min(cam.width, Math.max(...xs) + SEARCH + 2) - x, h = Math.min(cam.height, Math.max(...ys) + SEARCH + 2) - y;
+  cam.region = { x, y, w, h };  // 칸들이 들어 있는 부분만 읽는다
+  cam.canvas = document.createElement('canvas'); cam.canvas.width = w; cam.canvas.height = h;
+  cam.ctx = cam.canvas.getContext('2d', { willReadFrequently: true });
+  for (const spot of cam.spots) {
+    const all = [], own = [];
+    for (const [a, b] of edgesOf(spot.polygon)) {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let d = 0; d < len; d += SAMPLE_GAP) {
+        const px = a[0] + ((b[0] - a[0]) * d) / len, py = a[1] + ((b[1] - a[1]) * d) / len;
+        all.push([px - x, py - y]);
+        // 옆 칸과 맞닿은 변은 옆 칸 색으로 그려져 있을 수 있으니 판정에서 뺀다
+        const nearOther = cam.spots.some((o) => o !== spot && edgesOf(o.polygon).some(([c, e]) => distToSegment(px, py, c, e) < SEARCH + 4));
+        if (!nearOther) own.push([px - x, py - y]);
+      }
+    }
+    spot.points = own.length >= 12 ? own : all;
+  }
+}
+
+// 각 칸이 점유(빨강)인지 읽는다: 초록 테두리가 보이면 공석, 안 보이면 점유
+function readSpots(cam) {
+  const { x, y, w, h } = cam.region, v = cam.video;
+  const kx = v.videoWidth / cam.width, ky = v.videoHeight / cam.height;
+  cam.ctx.drawImage(v, x * kx, y * ky, w * kx, h * ky, 0, 0, w, h);
+  const px = cam.ctx.getImageData(0, 0, w, h).data;
+  const greenNear = (cx, cy) => {
+    for (let dy = -SEARCH; dy <= SEARCH; dy += 2) {
+      const yy = Math.round(cy + dy); if (yy < 0 || yy >= h) continue;
+      for (let dx = -SEARCH; dx <= SEARCH; dx += 2) {
+        const xx = Math.round(cx + dx); if (xx < 0 || xx >= w) continue;
+        const i = 4 * (yy * w + xx), r = px[i], g = px[i + 1], b = px[i + 2];
+        if (g > 140 && g - r > 60 && g - b > 60) return true;
+      }
+    }
+    return false;
+  };
+  return cam.spots.map((spot) => {
+    let hits = 0;
+    for (const [cx, cy] of spot.points) if (greenNear(cx, cy)) hits++;
+    return hits / spot.points.length < 0.5;
+  });
+}
+
+function setNumber(node, n) {
+  if (node.textContent === String(n)) return;
+  node.textContent = String(n);
+  node.classList.remove('bump'); void node.offsetWidth; node.classList.add('bump');
+}
+
+if (!DATA) {
+  notice('monitor_data.js 가 없습니다 — python3 build_monitor.py 를 먼저 실행하세요.');
+} else {
+  const cams = DATA.cameras, zones = DATA.zones;
+  $('site').textContent = `지하주차장 · ${zones.map((z) => z.name).join(' / ')} 구역 · CCTV ${cams.length}대`;
+
+  // 구역 카드: 주차가능대수 = 구역 전체 면수 - 그 구역 영상에서 빨강(점유)인 칸 수
+  for (const z of zones) {
+    const card = el('div', 'zone'), top = el('div', 'top'), left = el('div'), fig = el('div', 'figure');
+    z.sub = el('div', 'sub');
+    left.append(el('div', 'name', `${z.name} 구역`), el('div', 'label', '주차가능대수'), z.sub);
+    z.value = el('span', 'value num', '–');
+    fig.append(z.value, el('span', 'cap num', `/ ${z.capacity}대`));
+    top.append(left, fig);
+    const bar = el('div', 'bar'); z.fill = el('b'); bar.appendChild(z.fill);
+    card.append(top, bar); z.card = card; $('kpis').appendChild(card);
+  }
+
+  // 카메라 타일 + 주차면 현황 행
+  for (const cam of cams) {
+    cam.tile = el('div', 'cam');
+    cam.video = el('video'); cam.video.muted = true; cam.video.loop = true; cam.video.playsInline = true; cam.video.preload = 'auto';
+    cam.loading = el('div', 'loading', '영상 연결 중…');
+    const tl = el('div', 'ov tl'); tl.append(el('span', 'tag', cam.name), el('span', 'tag zn', `${cam.zone} 구역`));
+    const tr = el('div', 'ov tr'); const rec = el('span', 'rec'); rec.append(el('i'), 'REC');
+    cam.ts = el('span', 'ts mono'); tr.append(rec, cam.ts);
+    const bl = el('div', 'ov bl');
+    for (const spot of cam.spots) {
+      spot.state = null; spot.pending = null; spot.pendingCount = 0;
+      spot.chip = el('span', 'chip'); spot.chipText = document.createTextNode(spot.id); spot.chip.append(el('i'), spot.chipText); bl.appendChild(spot.chip);
+      const row = el('div', 'row'); spot.badge = el('span', 'state', '확인 중');
+      row.append(el('span', 'id', spot.id), el('span', 'where', `${cam.zone} 구역 · ${cam.name}`), spot.badge);
+      $('spotRows').appendChild(row);
+    }
+    cam.tile.append(cam.video, tl, tr, bl, cam.loading);
+    $('grid').appendChild(cam.tile);
+    prepareReader(cam);
+  }
+
+  function flash(cam, occupied) {
+    cam.tile.classList.remove('flash-green', 'flash-red');
+    cam.tile.classList.add(occupied ? 'flash-red' : 'flash-green');
+    clearTimeout(cam.flashTimer);
+    cam.flashTimer = setTimeout(() => cam.tile.classList.remove('flash-green', 'flash-red'), 1400);
+  }
+
+  function showSpot(cam, spot, occupied) {
+    const first = spot.state === null;
+    spot.state = occupied;
+    const cls = occupied ? 'occupied' : 'empty', word = occupied ? '점유' : '공석';
+    spot.chip.className = `chip ${cls}`; spot.chipText.nodeValue = `${spot.id} ${word}`;
+    spot.badge.className = `state ${cls}`; spot.badge.textContent = word;
+    // 영상이 처음으로 되돌아가며 상태가 원래대로 돌아오는 것은 강조하지 않는다
+    if (!first && performance.now() > cam.quietUntil) flash(cam, occupied);
+  }
+
+  function updateZones() {
+    for (const z of zones) {
+      const spots = cams.filter((c) => c.zone === z.name).flatMap((c) => c.spots);
+      if (spots.some((s) => s.state === null)) continue;  // 아직 읽기 전
+      const occupied = spots.filter((s) => s.state).length, available = z.capacity - occupied;
+      setNumber(z.value, available);
+      z.card.classList.toggle('full', available <= 0);
+      z.sub.textContent = available <= 0 ? '만차' : `전체 ${z.capacity}면 · 점유 감지 ${occupied}면`;
+      z.fill.style.width = `${(100 * Math.max(0, available)) / z.capacity}%`;
+    }
+  }
+
+  let lastRead = 0, lastStamp = '', readFailed = false;
+  function tick(now) {
+    if (now - lastRead >= READ_EVERY && !readFailed) {
+      lastRead = now;
+      for (const cam of cams) {
+        if (!cam.started || cam.video.readyState < 2) continue;
+        const t = cam.video.currentTime;
+        if (t < cam.lastT - 1) cam.quietUntil = now + 1500;  // 반복 재생으로 처음에 돌아옴
+        cam.lastT = t;
+        let reading;
+        try { reading = readSpots(cam); } catch (e) {
+          readFailed = true; console.error(e);
+          notice('영상 화면을 읽을 수 없습니다 — 파일을 직접 열지 말고 서버 주소(http://…/monitor.html)로 열어 주세요.');
+          break;
+        }
+        cam.spots.forEach((spot, i) => {
+          if (reading[i] === spot.state) { spot.pendingCount = 0; return; }
+          if (reading[i] === spot.pending) spot.pendingCount++; else { spot.pending = reading[i]; spot.pendingCount = 1; }
+          if (spot.pendingCount >= CONFIRM) { spot.pendingCount = 0; showSpot(cam, spot, reading[i]); }
+        });
+      }
+      updateZones();
+    }
+    const stamp = clockText(new Date());
+    if (stamp !== lastStamp) { lastStamp = stamp; $('clock').textContent = stamp; for (const cam of cams) cam.ts.textContent = stamp; }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // 영상을 통째로 받아 메모리에서 재생한다: 단순 정적 서버(Range 미지원)에서도 반복 재생이 끊기지 않고,
+  // 네 영상이 모두 준비된 뒤 동시에 시작할 수 있다.
+  async function load(cam) {
+    try {
+      // no-cache: 영상 파일을 바꿨을 때 브라우저가 캐시에 남은 예전 영상을 쓰지 않도록, 매번 서버에 변경 여부를 확인한다
+      const res = await fetch(cam.src, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const size = Number(res.headers.get('Content-Length')) || 0, reader = res.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        cam.loading.textContent = size ? `영상 연결 중… ${Math.round((100 * got) / size)}%` : '영상 연결 중…';
+      }
+      cam.video.src = URL.createObjectURL(new Blob(parts, { type: res.headers.get('Content-Type') || 'video/mp4' }));
+      await new Promise((ok, fail) => { cam.video.oncanplay = ok; cam.video.onerror = () => fail(new Error('재생할 수 없는 영상 형식')); });
+    } catch (e) {
+      cam.loading.className = 'loading err'; cam.loading.textContent = `영상을 불러오지 못했습니다 (${e.message})`;
+      throw e;
+    }
+  }
+
+  async function startAll() {
+    await Promise.all(cams.map((cam) => cam.video.play()));
+    for (const cam of cams) { cam.loading.remove(); cam.lastT = 0; cam.quietUntil = 0; cam.started = true; }
+    $('live').classList.remove('off');
+  }
+
+  Promise.all(cams.map(load)).then(startAll).catch((e) => {
+    if (e && e.name === 'NotAllowedError') notice('화면을 클릭하면 영상이 시작됩니다', startAll);  // 자동재생이 막힌 경우
+    else console.error(e);
+  });
+}
+</script>
+</body>
+</html>

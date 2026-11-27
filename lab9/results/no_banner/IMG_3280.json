@@ -1,0 +1,26 @@
+{
+  "video": "/home/kevin/naver/lab9/data/new/IMG_3280.mp4",
+  "spots_file": "/home/kevin/naver/lab9/spots/IMG_3280.json",
+  "model": "yolo11x.pt",
+  "imgsz": 1280,
+  "stabilize": true,
+  "stabilize_failed_samples": 0,
+  "frames_processed": 345,
+  "total_spots": 1,
+  "occupied": 0,
+  "available": 1,
+  "spots": [
+    {
+      "id": "C18",
+      "occupied": false,
+      "occupied_fraction": 0.3,
+      "occupied_at_end": true,
+      "changes": [
+        {
+          "t": 120.6,
+          "occupied": true
+        }
+      ]
+    }
+  ]
+}

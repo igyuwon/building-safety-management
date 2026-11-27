@@ -1,0 +1,34 @@
+{
+  "video": "data/new/IMG_3279.mp4",
+  "spots_file": "/home/kevin/naver/lab9/spots/IMG_3279.json",
+  "model": "yolo11x.pt",
+  "imgsz": 1280,
+  "stabilize": true,
+  "stabilize_failed_samples": 0,
+  "frames_processed": 136,
+  "total_spots": 1,
+  "occupied": 1,
+  "available": 0,
+  "spots": [
+    {
+      "id": "C17",
+      "occupied": true,
+      "occupied_fraction": 0.79,
+      "occupied_at_end": true,
+      "changes": [
+        {
+          "t": 0.5,
+          "occupied": true
+        },
+        {
+          "t": 19.5,
+          "occupied": false
+        },
+        {
+          "t": 30.5,
+          "occupied": true
+        }
+      ]
+    }
+  ]
+}
