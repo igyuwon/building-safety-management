@@ -10,8 +10,8 @@
 # 1) 기준 프레임 추출 + 라벨 도구 목록에 등록 (frames/<name>_ref.jpg, frames/index.json)
 python3 prepare_frames.py data/new/*.mp4 --at IMG_3278=50 IMG_3279=22 IMG_3280=60 IMG_3281=54
 
-# 2) 라벨 서버 실행 후 브라우저에서 http://<서버>:8765/label_tool.html
-python3 label_server.py 8765
+# 2) 라벨 서버 실행 후 브라우저에서 http://<서버>:8766/label_tool.html
+python3 label_server.py 8766
 #    "서버 프레임"에서 영상 선택 → 칸마다 4점 클릭 → Enter → "서버에 저장(S)"
 #    → spots/<name>.json 으로 저장됨. 이미 저장한 영상을 다시 고르면 기존 라벨을 불러와 이어서 수정한다.
 
@@ -20,6 +20,8 @@ python3 run_batch.py
 #    → results/<name>.json, results/<name>_annotated.mp4, results/<name>_annotated_h264.mp4
 ```
 
+- 포트는 인자로 정한다(인자를 안 주면 8765). 이 서버에서는 예전에 띄운 프로세스가 8765를 잡은 채
+  모든 주소에 404를 돌려주므로 8766을 쓴다.
 - 기준 프레임 시점을 바꾸려면 `prepare_frames.py <영상> --time <초>` 로 다시 뽑는다. 폴리곤은
   그 프레임 위에 그린 것이므로, 라벨링 후에 시점을 바꾸면 다시 그려야 한다(경고가 출력됨).
 - `run_batch.py` 는 `yolo11x`(1280px) + `--stabilize` 로 `analyze_occupancy.py` 를 실행한다.
@@ -36,7 +38,7 @@ python3 run_batch.py
 
 ```
 python3 build_monitor.py          # monitor_data.js 생성 (영상·칸 위치·구역 면수) + 테두리 판독 검증
-python3 label_server.py 8765      # 같은 서버로 연다 → http://<서버>:8765/monitor.html
+python3 label_server.py 8766      # 같은 서버로 연다 → http://<서버>:8766/monitor.html
 ```
 
 - 주차가능대수 = 구역 전체 면수(`build_monitor.py` 의 `ZONE_CAPACITY`, B4·B5 각 40) − 그 구역 영상에서
@@ -50,7 +52,7 @@ python3 label_server.py 8765      # 같은 서버로 연다 → http://<서버>:
 ### 평면도 버전 (monitor_map.html)
 
 같은 영상·같은 판독 방식으로, 층 요약 패널 + 주차장 평면도 + CCTV 4분할을 한 화면에 보여주는 시뮬레이션 화면.
-`http://<서버>:8765/monitor_map.html` 로 연다 (`monitor_data.js` 는 위 `build_monitor.py` 가 만든 것을 그대로 쓴다).
+`http://<서버>:8766/monitor_map.html` 로 연다 (`monitor_data.js` 는 위 `build_monitor.py` 가 만든 것을 그대로 쓴다).
 
 - 전체 40면 중 영상으로 감시하는 5칸(C14·C15·C16·C18·C19)만 실제 상태를 따르고, 나머지 35면은 '주차 중'으로 고정.
   주차 가능 대수 = 감시 칸 중 초록인 칸 수.
