@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>음성보고서 — 서버실 일일 점검 일지</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:Arial,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color:#263238; background:#ECEFF1; }
+
+.nav { height:52px; display:flex; align-items:center; gap:10px; padding:0 20px; background:#0B0E10;
+  border-bottom:1px solid #2E363C; }
+.nav .brand { margin-right:auto; color:#ECEFF1; font-size:16px; font-weight:700; text-decoration:none; }
+.nav .brand small { margin-left:10px; color:#78909C; font-size:13px; font-weight:400; }
+.nav .brand:hover small { color:#CFD8DC; }
+.nav-btn { display:inline-flex; align-items:center; height:34px; padding:0 20px; border:1px solid #37414A;
+  border-radius:17px; color:#B0BEC5; font-size:15px; font-weight:700; text-decoration:none;
+  transition:background .15s, color .15s, border-color .15s; }
+.nav-btn:hover { color:#fff; border-color:#78909C; }
+.nav-btn.monitor.active { background:#1565C0; border-color:#1565C0; color:#fff; }
+.nav-btn.voice.active { background:#00897B; border-color:#00897B; color:#fff; }
+
+.wrap { display:flex; height:calc(100vh - 52px); }
+/* 좌우를 따로 스크롤시킨다 — 오른쪽 표를 내려도 영상은 화면에 남는다. */
+.left { flex:0 0 62%; background:#111; display:flex; flex-direction:column; padding:20px 24px; overflow-y:auto; }
+.stage { margin:auto 0; display:flex; flex-direction:column; gap:10px; }
+.video-wrap { position:relative; width:100%; flex:0 0 auto; }
+video { width:100%; max-height:calc(100vh - 150px); background:#000; border-radius:6px; display:block; }
+.subtitle-overlay { position:absolute; left:0; right:0; bottom:6%; display:flex; justify-content:center; padding:0 5%; pointer-events:none; }
+.subtitle-overlay span { display:inline-block; background:rgba(0,0,0,.72); color:#fff; font-size:80px; font-weight:600; padding:8px 18px; border-radius:6px; line-height:1.4; text-align:center; max-width:100%; }
+.status { display:flex; align-items:baseline; gap:16px; flex:0 0 auto; }
+.hint { color:#90A4AE; font-size:14px; }
+.mic { flex:0 0 auto; margin-left:2px; font-size:16px; color:#78909C; transition:color .2s; }
+.mic.active { color:#FF5252; font-weight:700; }
+.right { flex:1; padding:28px 32px; overflow-y:auto; }
+h1 { font-size:28px; margin:0 0 4px; }
+.sub { color:#546E7A; font-size:16px; margin-bottom:16px; }
+
+.tiles { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:18px; }
+.tile { background:#fff; border:1px solid #D8DEE1; border-top:4px solid #455A64; border-radius:8px; padding:10px 12px; }
+.tile.ok { border-top-color:#00897B; } .tile.warn { border-top-color:#F9A825; } .tile.ng { border-top-color:#D32F2F; }
+.tile .tag { display:block; font-size:14px; font-weight:700; color:#37474F; }
+.tile b { display:block; font-size:32px; line-height:1.25; color:#37474F; }
+.tile.ok b { color:#00897B; } .tile.warn b { color:#F9A825; } .tile.ng b { color:#D32F2F; }
+.tile b small { font-size:14px; font-weight:400; color:#607D8B; margin-left:5px; }
+.tile em { display:block; font-style:normal; font-size:13px; color:#607D8B; }
+table { border-collapse:collapse; width:100%; font-size:18px; }
+th { background:#00897B; color:#fff; text-align:left; padding:12px 14px; position:sticky; top:0; }
+td { border-bottom:1px solid #D8DEE1; padding:12px 14px; background:#fff; }
+.state { font-weight:700; }
+.state-ok { color:#00897B; } .state-warn { color:#F9A825; } .state-ng { color:#D32F2F; } .state-unfilled { color:#90A4AE; }
+.flash { animation: pop .9s ease; }
+@keyframes pop { 0% { background:#FFF59D; } 100% { background:transparent; } }
+.finish { width:100%; margin:22px 0 40px; padding:14px 18px; border:0; border-radius:8px; cursor:pointer;
+  background:#00897B; color:#fff; font-size:17px; font-weight:700; font-family:inherit; transition:background .15s; }
+.finish:hover { background:#00695C; }
+.finish:disabled { background:#B0BEC5; cursor:default; }
+.finish.ready { box-shadow:0 0 0 4px rgba(0,137,123,.22); }
+/* ---- 자막 -> 점검표 연결 효과: 판정 칩이 화살표를 따라 해당 칸으로 날아간다 ---- */
+#fx-layer { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:900; overflow:visible; }
+#fx-layer .fx-line { fill:none; stroke-width:3.5; stroke-linecap:round; filter:drop-shadow(0 0 4px rgba(0,0,0,.35)); }
+.fx-chip { position:fixed; left:0; top:0; z-index:901; pointer-events:none; background:#fff; border-radius:8px;
+  padding:7px 14px 8px; border-left:6px solid currentColor; box-shadow:0 8px 28px rgba(0,0,0,.4);
+  white-space:nowrap; will-change:transform, opacity; }
+.fx-chip.ok { color:#00897B; } .fx-chip.warn { color:#F9A825; } .fx-chip.ng { color:#D32F2F; }
+.fx-chip .fx-raw { display:block; font-size:14px; color:#546E7A; }
+.fx-chip .fx-result { display:block; font-size:18px; font-weight:700; }
+.subtitle-overlay span.emit { animation: emit .7s ease-out; }
+@keyframes emit { 0% { box-shadow:0 0 0 0 rgba(255,235,59,.95); } 100% { box-shadow:0 0 0 22px rgba(255,235,59,0); } }
+td.landed { animation: land .9s ease-out; }
+@keyframes land { 0% { background:#FFF59D; box-shadow:inset 0 0 0 3px currentColor; } 100% { background:transparent; box-shadow:inset 0 0 0 0 transparent; } }
+</style>
+</head>
+<body>
+<header class="nav"><a class="brand" href="index.html">서버실 모니터링 서비스<small>← 메인으로</small></a><a class="nav-btn monitor" href="monitor.html">서버 모니터링</a><a class="nav-btn voice active" href="voice.html">음성보고서</a></header>
+<div class="wrap">
+  <div class="left">
+    <div class="stage">
+      <div class="video-wrap">
+        <video id="player" controls src="/data/raw/server_check_1001.mp4"></video>
+        <div class="subtitle-overlay" id="subtitle-overlay"></div>
+      </div>
+      <div class="status">
+        <span class="mic" id="mic">● 음성 대기 중</span>
+        <span class="hint">재생하면 항목이 발화되는 순간마다 오른쪽 표가 하나씩 실시간으로 채워집니다</span>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <h1>서버실 일일 점검 일지</h1>
+    <div class="sub">시나리오 server_check_1001 · 음성 점검 보고</div>
+    <div class="tiles">
+      <div class="tile total"><span class="tag">음성 점검 보고</span>
+        <b><span id="voice-count">0</span><small id="voice-total"></small></b>
+        <em id="voice-sub">발화 대기 중</em></div>
+      <div class="tile ok"><span class="tag">정상</span><b id="ok-count">0</b><em>건</em></div>
+      <div class="tile warn"><span class="tag">주의</span><b id="warn-count">0</b><em>건</em></div>
+      <div class="tile ng"><span class="tag">이상</span><b id="ng-count">0</b><em>건</em></div>
+    </div>
+    <table>
+      <thead><tr><th>구역</th><th>점검 항목</th><th>상태</th></tr></thead>
+      <tbody id="report-body"></tbody>
+    </table>
+    <button class="finish" id="finish-btn">점검 완료 · 음성 보고서 생성</button>
+  </div>
+</div>
+<svg id="fx-layer" aria-hidden="true">
+  <defs>
+    <marker id="fx-arrow-ok" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00897B"/></marker>
+    <marker id="fx-arrow-warn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F9A825"/></marker>
+    <marker id="fx-arrow-ng" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D32F2F"/></marker>
+  </defs>
+</svg>
+<script>
+const DATA = {"title": "서버실 일일 점검 일지", "stem": "server_check_1001", "video_src": "/data/raw/server_check_1001.mp4", "zones": [{"key": "rack_1", "label": "1번 랙"}, {"key": "rack_2", "label": "2번 랙"}, {"key": "rack_3", "label": "3번 랙"}, {"key": "rack_4", "label": "4번 랙"}], "items": [{"key": "power_led", "label": "전원 LED"}, {"key": "fan_noise", "label": "팬 소음"}, {"key": "rack_temp", "label": "발열 상태"}, {"key": "cable", "label": "케이블 정리"}, {"key": "leak", "label": "누수 · 결로"}], "segments": [{"start": 0.01, "end": 10.34}, {"start": 11.41, "end": 21.89}, {"start": 23.17, "end": 34.13}, {"start": 35.44, "end": 47.36}], "events": [{"t": 2.8, "zone": "rack_1", "key": "rack_temp", "state": "WARN", "raw": "1번 서버 온도 2도 높습니다", "evidence": "1번 서버 온도 2도 높습니다", "measure": {"value": 2, "delta": true, "label": "+2℃"}, "source": "rule"}, {"t": 4.74, "zone": "rack_1", "key": "fan_noise", "state": "OK", "raw": "팬 소음 이상 없습니다", "evidence": "팬 소음 이상 없습니다", "measure": null, "source": "rule"}, {"t": 6.04, "zone": "rack_1", "key": "leak", "state": "OK", "raw": "누수 없습니다", "evidence": "누수 없습니다", "measure": null, "source": "rule"}, {"t": 7.98, "zone": "rack_1", "key": "power_led", "state": "OK", "raw": "전원 램프 정상입니다", "evidence": "전원 램프 정상입니다", "measure": null, "source": "rule"}, {"t": 10.14, "zone": "rack_1", "key": "cable", "state": "OK", "raw": "케이블 정리 정상입니다", "evidence": "케이블 정리 정상입니다", "measure": null, "source": "rule"}, {"t": 14.13, "zone": "rack_2", "key": "rack_temp", "state": "WARN", "raw": "2번 서버 온도 5도 높습니다", "evidence": "2번 서버 온도 5도 높습니다", "measure": {"value": 5, "delta": true, "label": "+5℃"}, "source": "rule"}, {"t": 16.02, "zone": "rack_2", "key": "fan_noise", "state": "OK", "raw": "팬 소음 이상 없습니다", "evidence": "팬 소음 이상 없습니다", "measure": null, "source": "rule"}, {"t": 17.28, "zone": "rack_2", "key": "leak", "state": "NG", "raw": "누수 있습니다", "evidence": "누수 있습니다", "measure": null, "source": "rule"}, {"t": 19.17, "zone": "rack_2", "key": "power_led", "state": "OK", "raw": "전원 램프 정상입니다", "evidence": "전원 램프 정상입니다", "measure": null, "source": "rule"}, {"t": 21.69, "zone": "rack_2", "key": "cable", "state": "OK", "raw": "케이블 정리 정상입니다", "evidence": "케이블 정리 정상입니다", "measure": null, "source": "rule"}, {"t": 26.35, "zone": "rack_3", "key": "rack_temp", "state": "NG", "raw": "3번 서버 온도 10도 높습니다", "evidence": "3번 서버 온도 10도 높습니다", "measure": {"value": 10, "delta": true, "label": "+10℃"}, "source": "rule"}, {"t": 28.18, "zone": "rack_3", "key": "fan_noise", "state": "OK", "raw": "팬 소음 이상 없습니다", "evidence": "팬 소음 이상 없습니다", "measure": null, "source": "rule"}, {"t": 29.86, "zone": "rack_3", "key": "leak", "state": "OK", "raw": "누수 없습니다", "evidence": "누수 없습니다", "measure": null, "source": "rule"}, {"t": 31.69, "zone": "rack_3", "key": "power_led", "state": "OK", "raw": "전원 램프 정상입니다", "evidence": "전원 램프 정상입니다", "measure": null, "source": "rule"}, {"t": 33.93, "zone": "rack_3", "key": "cable", "state": "NG", "raw": "케이블 정리 이상 있습니다", "evidence": "케이블 정리 이상 있습니다", "measure": null, "source": "rule"}, {"t": 38.12, "zone": "rack_4", "key": "rack_temp", "state": "OK", "raw": "4번 서버 온도 정상입니다", "evidence": "4번 서버 온도 정상입니다", "measure": null, "source": "rule"}, {"t": 40.14, "zone": "rack_4", "key": "fan_noise", "state": "OK", "raw": "팬 소음 이상 없습니다", "evidence": "팬 소음 이상 없습니다", "measure": null, "source": "rule"}, {"t": 41.82, "zone": "rack_4", "key": "leak", "state": "OK", "raw": "누수 없습니다", "evidence": "누수 없습니다", "measure": null, "source": "rule"}, {"t": 44.3, "zone": "rack_4", "key": "cable", "state": "NG", "raw": "케이블 정리 이상 있습니다", "evidence": "케이블 정리 이상 있습니다", "measure": null, "source": "rule"}, {"t": 47.16, "zone": "rack_4", "key": "power_led", "state": "OK", "raw": "전원 램프 정상입니다", "evidence": "전원 램프 정상입니다", "measure": null, "source": "rule"}], "subtitles": [{"start": 0.21, "end": 2.8, "text": "1번서버 온도 2도 높습니다"}, {"start": 2.8, "end": 4.74, "text": "팬소음 이상없습니다"}, {"start": 4.74, "end": 6.04, "text": "누수없습니다"}, {"start": 6.04, "end": 7.98, "text": "전원램프 정상입니다"}, {"start": 7.98, "end": 10.14, "text": "케이블정리 정상입니다"}, {"start": 11.61, "end": 14.13, "text": "2번서버 온도 5도 높습니다"}, {"start": 14.13, "end": 16.02, "text": "팬소음 이상없습니다"}, {"start": 16.02, "end": 17.28, "text": "누수있습니다"}, {"start": 17.28, "end": 19.17, "text": "전원램프 정상입니다"}, {"start": 19.17, "end": 21.69, "text": "케이블정리 정상입니다"}, {"start": 23.37, "end": 26.35, "text": "3번서버 온도 10도 높습니다"}, {"start": 26.35, "end": 28.18, "text": "팬소음 이상없습니다"}, {"start": 28.18, "end": 29.86, "text": "누수없습니다"}, {"start": 29.86, "end": 31.69, "text": "전원램프 정상입니다"}, {"start": 31.69, "end": 33.93, "text": "케이블정리 이상있습니다"}, {"start": 35.64, "end": 38.12, "text": "4번서버 온도 정상입니다"}, {"start": 38.12, "end": 40.14, "text": "팬소음 이상없습니다"}, {"start": 40.14, "end": 41.82, "text": "누수없습니다"}, {"start": 41.82, "end": 44.3, "text": "케이블정리 이상있습니다"}, {"start": 44.3, "end": 47.16, "text": "전원램프 정상입니다"}]};
+const STATE_TEXT = {OK:"정상", WARN:"주의", NG:"이상", UNFILLED:"미보고"};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const body = document.getElementById("report-body");
+for (const zone of DATA.zones) {
+  DATA.items.forEach((item, i) => {
+    const tr = document.createElement("tr");
+    if (i === 0) {
+      const zt = document.createElement("td");
+      zt.rowSpan = DATA.items.length;
+      zt.textContent = zone.label;
+      zt.style.fontWeight = "700";
+      tr.appendChild(zt);
+    }
+    const it = document.createElement("td");
+    it.textContent = item.label;
+    const st = document.createElement("td");
+    st.id = `cell-${zone.key}-${item.key}`;
+    st.className = "state state-unfilled";
+    st.textContent = "미보고";
+    tr.appendChild(it); tr.appendChild(st);
+    body.appendChild(tr);
+  });
+}
+
+const video = document.getElementById("player");
+const mic = document.getElementById("mic");
+let idx = 0;
+
+// 요약 타일 — 표와 같은 이벤트로 채워지므로 재생을 따라 올라간다.
+const filled = new Map();   // "구역-항목" -> 최종 상태
+const voiceTotal = DATA.zones.length * DATA.items.length;
+document.getElementById("voice-total").textContent = `/ ${voiceTotal} 항목`;
+function updateTiles() {
+  const n = {OK: 0, WARN: 0, NG: 0};
+  for (const state of filled.values()) n[state]++;
+  document.getElementById("voice-count").textContent = filled.size;
+  document.getElementById("voice-sub").textContent = filled.size
+    ? `미보고 ${voiceTotal - filled.size}건 남음` : "발화 대기 중";
+  document.getElementById("ok-count").textContent = n.OK;
+  document.getElementById("warn-count").textContent = n.WARN;
+  document.getElementById("ng-count").textContent = n.NG;
+}
+
+function resetView() {
+  for (const zone of DATA.zones) {
+    for (const item of DATA.items) {
+      const st = document.getElementById(`cell-${zone.key}-${item.key}`);
+      st.className = "state state-unfilled";
+      st.textContent = "미보고";
+    }
+  }
+  filled.clear();
+  updateTiles();
+  // 날아가던 칩/화살표를 치우고, 아직 도착 전인 칩이 칸을 채우지 못하게 세대를 올린다.
+  fxGen++;
+  document.querySelectorAll(".fx-chip").forEach(n => n.remove());
+  fxLayer.querySelectorAll(".fx-line").forEach(n => n.remove());
+}
+
+// 발화에 수치가 있으면("온도 2도 높습니다") 상태 옆에 같이 띄운다.
+const resultText = ev => STATE_TEXT[ev.state] + (ev.measure ? ` (${ev.measure.label})` : "");
+
+function setCell(ev, st, flashClass) {
+  st.className = "state state-" + ev.state.toLowerCase() + " " + flashClass;
+  st.textContent = resultText(ev);
+  setTimeout(() => st.classList.remove(flashClass), 900);
+  filled.set(`${ev.zone}-${ev.key}`, ev.state);
+  updateTiles();
+}
+
+// animate=true 면 자막에서 칸으로 날아가는 효과를 거쳐 채우고, 아니면 즉시 채운다.
+function applyEvent(ev, animate) {
+  if (ev.source === "unmatched") return;
+  const st = document.getElementById(`cell-${ev.zone}-${ev.key}`);
+  if (!st) return;
+  if (animate && !reduceMotion) flyEvent(ev, st);
+  else setCell(ev, st, "flash");
+}
+
+const subtitleEl = document.getElementById("subtitle-overlay");
+let shownCue = null;
+function updateSubtitle(t) {
+  const cue = DATA.subtitles.find(c => t >= c.start && t < c.end) || null;
+  if (cue === shownCue) return;   // 프레임마다 호출되므로 바뀔 때만 DOM 을 건드린다
+  shownCue = cue;
+  subtitleEl.textContent = "";
+  if (cue) {
+    const span = document.createElement("span");
+    span.textContent = cue.text;
+    subtitleEl.appendChild(span);
+  }
+}
+
+// ---- 자막 -> 점검표 연결 효과 ----
+// 항목 이벤트가 생기면 자막(발화) 자리에서 판정 칩이 떠올라, 먼저 그려지는
+// 화살표를 따라 점검표의 해당 칸으로 날아가고 도착하는 순간 칸이 바뀐다.
+// 재생 중 "방금" 생긴 이벤트에만 쓴다 — 탐색(seek)으로 한꺼번에 따라잡는
+// 이벤트까지 날리면 화면이 칩으로 뒤덮이므로 그때는 즉시 채운다.
+const FX_COLOR = {OK: "#00897B", WARN: "#F9A825", NG: "#D32F2F"};
+const FX_FRESH_SEC = 0.6;   // 이벤트 시각과 재생 위치 차이가 이 안이면 "방금"으로 본다
+const fxLayer = document.getElementById("fx-layer");
+const rightPane = document.querySelector(".right");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const zoneLabel = Object.fromEntries(DATA.zones.map(z => [z.key, z.label]));
+const itemLabel = Object.fromEntries(DATA.items.map(i => [i.key, i.label]));
+let fxGen = 0;              // resetView 때마다 올라간다 — 이전 세대 칩은 도착해도 칸을 안 바꾼다
+
+function fxSource() {
+  // 자막이 떠 있으면 자막 박스 위쪽 가운데, 없으면 영상 아래쪽에서 출발한다.
+  const span = subtitleEl.querySelector("span");
+  const r = (span || video).getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: span ? r.top : r.top + r.height * 0.8, span};
+}
+
+function bezierAt(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  return {
+    x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+    y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
+  };
+}
+
+async function flyEvent(ev, cell) {
+  const gen = fxGen;
+  // 칸이 오른쪽 패널에서 안 보이면 먼저 그 칸으로 스크롤해 둔다.
+  const pane = rightPane.getBoundingClientRect(), before = cell.getBoundingClientRect();
+  if (before.top < pane.top + 70 || before.bottom > pane.bottom - 10) {
+    cell.scrollIntoView({block: "center", behavior: "smooth"});
+    await new Promise(r => setTimeout(r, 380));
+    if (gen !== fxGen) return;
+  }
+  const src = fxSource();
+  const box = cell.getBoundingClientRect();
+  const dst = {x: box.left + 10, y: box.top + box.height / 2};
+  const c1 = {x: src.x + (dst.x - src.x) * 0.35, y: Math.min(src.y, dst.y) - 150};
+  const c2 = {x: dst.x - 180, y: dst.y};
+
+  // 1) 자막이 "방출"하듯 한 번 번쩍인다.
+  if (src.span) {
+    src.span.classList.remove("emit"); void src.span.offsetWidth; src.span.classList.add("emit");
+  }
+  // 2) 자막 -> 칸 화살표를 그린다. 화살촉은 선이 다 그려진 뒤에 붙인다.
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  line.setAttribute("class", "fx-line");
+  line.setAttribute("d", `M${src.x},${src.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${dst.x},${dst.y}`);
+  line.setAttribute("stroke", FX_COLOR[ev.state]);
+  fxLayer.appendChild(line);
+  const len = line.getTotalLength();
+  line.style.strokeDasharray = len;
+  line.animate([{strokeDashoffset: len}, {strokeDashoffset: 0}],
+               {duration: 450, easing: "ease-out", fill: "both"})
+      .finished.then(() => line.setAttribute("marker-end", `url(#fx-arrow-${ev.state.toLowerCase()})`))
+      .catch(() => {});
+  // 3) 발화 원문 + 판정 결과 칩이 화살표를 따라 날아간다.
+  const chip = el("div", "fx-chip " + ev.state.toLowerCase());
+  chip.appendChild(el("span", "fx-raw", `“${ev.evidence || ev.raw}”`));
+  chip.appendChild(el("span", "fx-result", `${zoneLabel[ev.zone]} ${itemLabel[ev.key]} → ${resultText(ev)}`));
+  document.body.appendChild(chip);
+  const w = chip.offsetWidth, h = chip.offsetHeight;
+  const frames = [];
+  for (let i = 0; i <= 20; i++) {
+    const k = i / 20, p = bezierAt(src, c1, c2, dst, k);
+    // 읽을 수 있게 대부분 구간은 원래 크기로 날고, 칸에 닿기 직전에만 줄어든다.
+    const scale = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3 * 0.45;
+    frames.push({transform: `translate(${p.x - w / 2}px, ${p.y - h / 2}px) scale(${scale})`,
+                 opacity: k < 0.85 ? 1 : 1 - (k - 0.85) / 0.15 * 0.8});
+  }
+  await chip.animate(frames, {duration: 1100, delay: 250, easing: "cubic-bezier(.45,0,.3,1)", fill: "both"})
+    .finished.catch(() => {});
+  chip.remove();
+  line.animate([{opacity: 1}, {opacity: 0}], {duration: 500, delay: 200, fill: "forwards"})
+    .finished.then(() => line.remove()).catch(() => line.remove());
+  // 4) 도착 — 칸이 바뀌며 테두리가 번쩍인다.
+  if (gen === fxGen) setCell(ev, cell, "landed");
+}
+
+function sync(t) {
+  while (idx < DATA.events.length && DATA.events[idx].t <= t) {
+    const ev = DATA.events[idx];
+    applyEvent(ev, !video.paused && t - ev.t < FX_FRESH_SEC);
+    idx++;
+  }
+  const active = DATA.segments.some(s => t >= s.start && t < s.end);
+  mic.textContent = active ? "🔴 음성 감지 중..." : "● 음성 대기 중";
+  mic.className = active ? "mic active" : "mic";
+  updateSubtitle(t);
+}
+
+// timeupdate 는 초당 4회 남짓(250ms 간격)으로만 올라와서, 자막 계산이 정확해도
+// 화면에 뜨는 건 그만큼 늦는다. 프레임 단위로 재생 위치를 읽어 갱신한다.
+// requestVideoFrameCallback 은 "실제로 화면에 그려진 프레임"의 시각
+// (meta.mediaTime)을 주므로 currentTime 보다 정확하다 — 없는 브라우저에서는
+// requestAnimationFrame 으로 떨어뜨린다.
+const schedule = video.requestVideoFrameCallback
+  ? () => video.requestVideoFrameCallback((_, meta) => { sync(meta.mediaTime); schedule(); })
+  : () => requestAnimationFrame(() => { sync(video.currentTime); schedule(); });
+schedule();
+video.addEventListener("seeked", () => { resetView(); idx = 0; shownCue = null; sync(video.currentTime); });
+
+// ---- 점검 완료 -> 13단계 음성 전용 보고서 ----
+const FINISH_TEXT = "점검 완료 · 음성 보고서 생성";
+const finishBtn = document.getElementById("finish-btn");
+video.addEventListener("ended", () => finishBtn.classList.add("ready"));
+finishBtn.addEventListener("click", async () => {
+  finishBtn.disabled = true;
+  finishBtn.textContent = "보고서 생성 중...";
+  try {
+    const res = await fetch("/__voice_report", {method: "POST"});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    window.open(data.url, "_blank");
+    finishBtn.textContent = FINISH_TEXT;
+  } catch (e) {
+    finishBtn.textContent = "보고서 생성 실패 — " + e.message;
+  }
+  finishBtn.disabled = false;
+});
+</script>
+</body>
+</html>

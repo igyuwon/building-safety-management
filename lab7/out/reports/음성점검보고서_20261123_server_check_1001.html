@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서버실 일일 점검 보고서 (음성 점검) 2026-11-23</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:#ECEFF1; color:#212121;
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif; font-size:13px; line-height:1.55;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; min-height:297mm; margin:24px auto; background:#fff; padding:18mm 16mm;
+  box-shadow:0 2px 14px rgba(0,0,0,.12); }
+
+.head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px;
+  border-bottom:3px solid #00897B; padding-bottom:12px; }
+.kicker { font-size:11px; letter-spacing:.14em; color:#00897B; font-weight:700; }
+h1 { font-size:26px; margin:4px 0 6px; letter-spacing:-.02em; }
+.lede { font-size:12.5px; font-weight:700; color:#37474F; margin-bottom:4px; }
+.docid { font-size:11.5px; color:#78909C; }
+.approval { border-collapse:collapse; flex:0 0 auto; }
+.approval th, .approval td { border:1px solid #B0BEC5; text-align:center; font-weight:400; }
+.approval th { background:#F7F9FA; font-size:11px; color:#546E7A; padding:3px 12px; }
+.approval .side { width:22px; background:#ECEFF1; font-size:11px; color:#37474F; letter-spacing:.3em; }
+.approval td { height:46px; width:74px; vertical-align:bottom; padding:0 4px 4px; font-size:11px; color:#90A4AE; }
+.approval td.signed { color:#00695C; font-weight:700; font-size:12px; }
+.approval td small { display:block; color:#90A4AE; font-weight:400; font-size:10px; }
+
+h2 { font-size:14.5px; margin:26px 0 8px; padding-left:9px; border-left:4px solid #00897B; }
+table.grid { border-collapse:collapse; width:100%; }
+table.grid th, table.grid td { border:1px solid #CFD8DC; padding:6px 9px; }
+table.grid thead th { background:#00897B; color:#fff; font-size:12px; font-weight:700; }
+td.center, th.center { text-align:center; }
+table.grid td.nowrap, table.grid th.nowrap { white-space:nowrap; }
+td.zone { background:#F7F9FA; font-weight:700; text-align:center; width:74px; }
+td.st { text-align:center; font-weight:700; width:60px; }
+.st.ok { color:#00897B; } .st.warn { color:#EF6C00; }
+.st.ng { color:#D32F2F; background:#FFF5F5; } .st.unfilled { color:#90A4AE; }
+td.clock { text-align:center; color:#546E7A; width:78px; font-variant-numeric:tabular-nums; }
+td.raw { color:#546E7A; font-size:12px; }
+td.measure { text-align:center; font-weight:700; color:#37474F; font-variant-numeric:tabular-nums; }
+.mchart { border:1px solid #CFD8DC; border-radius:6px; padding:9px 12px 6px; margin-bottom:10px; background:#F7F9FA;
+  break-inside:avoid; }
+.mhead { font-weight:700; font-size:12.5px; color:#37474F; margin-bottom:6px; }
+.mhead small { font-weight:400; color:#78909C; }
+.mrow { display:flex; align-items:center; gap:10px; margin-bottom:4px; font-size:12px; }
+.mrow span { flex:0 0 52px; color:#37474F; }
+.mrow b { flex:0 0 52px; text-align:right; font-variant-numeric:tabular-nums; }
+.mbar { flex:1; height:12px; background:#fff; border:1px solid #E3E7E9; border-radius:3px; overflow:hidden; }
+.mbar i { display:block; height:100%; background:#90A4AE; }
+.mbar i.ok { background:#26A69A; } .mbar i.warn { background:#EF6C00; } .mbar i.ng { background:#D32F2F; }
+.mrow b.ok { color:#00897B; } .mrow b.warn { color:#EF6C00; } .mrow b.ng { color:#D32F2F; }
+.mrow b.unfilled { color:#90A4AE; }
+.llm { display:inline-block; margin-left:6px; padding:0 6px; border-radius:9px;
+  background:#EDE7F6; color:#5E35B1; font-size:10.5px; }
+.none { color:#607D8B; background:#F1F5F6; border:1px dashed #CFD8DC; border-radius:5px;
+  padding:10px 12px; margin:0; }
+
+.summary { display:flex; gap:10px; align-items:stretch; }
+.card { flex:1; border:1px solid #CFD8DC; border-radius:6px; padding:9px 4px; text-align:center; background:#F7F9FA; }
+.card b { display:block; font-size:22px; line-height:1.2; }
+.card span { font-size:11.5px; color:#607D8B; }
+.card.ok b { color:#00897B; } .card.warn b { color:#EF6C00; }
+.card.ng b { color:#D32F2F; } .card.unfilled b { color:#90A4AE; }
+.verdict { margin-top:10px; border-radius:6px; padding:11px 14px; font-weight:700; font-size:14px;
+  background:#E0F2F1; color:#00695C; border:1px solid #B2DFDB; }
+.verdict.ng { background:#FDECEA; color:#C62828; border-color:#F5C6C2; }
+.verdict.warn { background:#FFF4E5; color:#E65100; border-color:#FFE0B2; }
+.verdict.unfilled { background:#ECEFF1; color:#455A64; border-color:#CFD8DC; }
+.verdict span { display:block; font-weight:400; font-size:12px; margin-top:3px; opacity:.85; }
+
+.remark { border:1px solid #CFD8DC; border-radius:5px; min-height:70px; padding:10px 12px;
+  color:#B0BEC5; font-size:12px; }
+.sign { display:flex; gap:14px; margin-top:12px; }
+.sign div { flex:1; border-top:1px solid #90A4AE; padding-top:6px; font-size:12px; color:#37474F; }
+.sign small { display:block; color:#90A4AE; font-size:11px; margin-top:26px; }
+.disclaimer { margin-top:22px; border-top:1px dashed #CFD8DC; padding-top:10px;
+  color:#90A4AE; font-size:11px; line-height:1.7; }
+@media print {
+  body { background:#fff; }
+  .page { margin:0; box-shadow:none; width:auto; padding:12mm; }
+  h2 { break-after:avoid; } table { break-inside:auto; } tr { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <div>
+      <div class="kicker">INFRA OPERATION REPORT</div>
+      <h1>서버실 일일 점검 보고서</h1>
+      <div class="lede">음성 점검 보고 · 2026-11-23 (월) 10:00 · 본사 데이터센터 3층 A-Zone 서버실</div>
+      <div class="docid">문서번호 SRV-VOICE-20261123-SERVER_CHECK_1001 · 양식 server_room_daily_v2 · 시나리오 server_check_1001</div>
+    </div>
+    <table class="approval">
+      <tr><th class="side" rowspan="2">결재</th><th>점검자</th><th>확인자</th><th>승인자</th></tr>
+      <tr>
+        <td class="signed">김현우<small>11/23</small></td>
+        <td>(서명)</td><td>(서명)</td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>1. 점검 결과 요약</h2>
+  <div class="summary"><div class="card ok"><b>14</b><span>정상</span></div><div class="card warn"><b>2</b><span>주의</span></div><div class="card ng"><b>4</b><span>이상</span></div><div class="card unfilled"><b>0</b><span>미보고</span></div></div>
+  <div class="verdict ng">음성 점검 · 이상 4건 — 조치 필요
+    <span>총 20개 항목 중 정상 14 / 주의 2 / 이상 4 / 미보고 0</span>
+  </div>
+
+  <h2>2. 음성 점검 세부 결과</h2>
+  <div class="mchart"><div class="mhead">발열 상태 · 구역별 보고 수치 <small>(기준 대비 편차, 점검자 음성 보고 기준 · +10℃ 이상은 '이상' 판정)</small></div><div class="mrow"><span>1번 랙</span><div class="mbar"><i class="warn" style="width:20.0%"></i></div><b class="warn">+2℃</b></div><div class="mrow"><span>2번 랙</span><div class="mbar"><i class="warn" style="width:50.0%"></i></div><b class="warn">+5℃</b></div><div class="mrow"><span>3번 랙</span><div class="mbar"><i class="ng" style="width:100.0%"></i></div><b class="ng">+10℃</b></div><div class="mrow"><span>4번 랙</span><div class="mbar"></div><b class="ok">정상</b></div></div>
+  <table class="grid">
+    <thead><tr><th style="width:74px">구역</th><th style="width:96px">점검 항목</th>
+      <th style="width:60px">상태</th><th style="width:78px">확인 시각</th><th style="width:76px" class="nowrap">보고 수치</th><th>근거 보고 발화</th></tr></thead>
+    <tbody><tr><td rowspan="5" class="zone">1번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:20</td><td class="measure">—</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:17</td><td class="measure">—</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st warn">주의</td><td class="clock">09:59:15</td><td class="measure">+2℃</td><td class="raw">1번 서버 온도 2도 높습니다</td></tr><tr><td>케이블 정리</td><td class="st ok">정상</td><td class="clock">09:59:22</td><td class="measure">—</td><td class="raw">케이블 정리 정상입니다</td></tr><tr><td>누수 · 결로</td><td class="st ok">정상</td><td class="clock">09:59:18</td><td class="measure">—</td><td class="raw">누수 없습니다</td></tr><tr><td rowspan="5" class="zone">2번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:31</td><td class="measure">—</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:28</td><td class="measure">—</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st warn">주의</td><td class="clock">09:59:26</td><td class="measure">+5℃</td><td class="raw">2번 서버 온도 5도 높습니다</td></tr><tr><td>케이블 정리</td><td class="st ok">정상</td><td class="clock">09:59:34</td><td class="measure">—</td><td class="raw">케이블 정리 정상입니다</td></tr><tr><td>누수 · 결로</td><td class="st ng">이상</td><td class="clock">09:59:29</td><td class="measure">—</td><td class="raw">누수 있습니다</td></tr><tr><td rowspan="5" class="zone">3번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:44</td><td class="measure">—</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:40</td><td class="measure">—</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st ng">이상</td><td class="clock">09:59:38</td><td class="measure">+10℃</td><td class="raw">3번 서버 온도 10도 높습니다</td></tr><tr><td>케이블 정리</td><td class="st ng">이상</td><td class="clock">09:59:46</td><td class="measure">—</td><td class="raw">케이블 정리 이상 있습니다</td></tr><tr><td>누수 · 결로</td><td class="st ok">정상</td><td class="clock">09:59:42</td><td class="measure">—</td><td class="raw">누수 없습니다</td></tr><tr><td rowspan="5" class="zone">4번 랙</td><td>전원 LED</td><td class="st ok">정상</td><td class="clock">09:59:59</td><td class="measure">—</td><td class="raw">전원 램프 정상입니다</td></tr><tr><td>팬 소음</td><td class="st ok">정상</td><td class="clock">09:59:52</td><td class="measure">—</td><td class="raw">팬 소음 이상 없습니다</td></tr><tr><td>발열 상태</td><td class="st ok">정상</td><td class="clock">09:59:50</td><td class="measure">—</td><td class="raw">4번 서버 온도 정상입니다</td></tr><tr><td>케이블 정리</td><td class="st ng">이상</td><td class="clock">09:59:56</td><td class="measure">—</td><td class="raw">케이블 정리 이상 있습니다</td></tr><tr><td>누수 · 결로</td><td class="st ok">정상</td><td class="clock">09:59:54</td><td class="measure">—</td><td class="raw">누수 없습니다</td></tr></tbody>
+  </table>
+
+  <h2>3. 조치 요청 사항</h2>
+  <table class="grid"><thead><tr><th style="width:74px">구역</th><th style="width:96px">항목</th><th style="width:60px">상태</th><th>조치 필요 사항</th><th style="width:88px">담당</th><th style="width:82px">조치 기한</th></tr></thead><tbody><tr><td class="nowrap">1번 랙</td><td class="nowrap">발열 상태</td><td class="st warn">주의</td><td>기준 대비 +2℃ 보고 — 공조 설정 온도 확인, 랙 전·후면 흡배기 차폐 여부 점검</td><td class="center">인프라운영팀</td><td class="center">3영업일 이내</td></tr><tr><td class="nowrap">2번 랙</td><td class="nowrap">발열 상태</td><td class="st warn">주의</td><td>기준 대비 +5℃ 보고 — 공조 설정 온도 확인, 랙 전·후면 흡배기 차폐 여부 점검</td><td class="center">인프라운영팀</td><td class="center">3영업일 이내</td></tr><tr><td class="nowrap">2번 랙</td><td class="nowrap">누수 · 결로</td><td class="st ng">이상</td><td>누수 지점 차단, 시설팀 합동 점검 및 하부 장비 이설 검토</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">3번 랙</td><td class="nowrap">발열 상태</td><td class="st ng">이상</td><td>기준 대비 +10℃ 보고 — 냉각 계통 긴급 점검, 고부하 장비 부하 분산 검토</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">3번 랙</td><td class="nowrap">케이블 정리</td><td class="st ng">이상</td><td>케이블 재정리 작업 요청, 흡기구 차폐 여부 확인</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr><tr><td class="nowrap">4번 랙</td><td class="nowrap">케이블 정리</td><td class="st ng">이상</td><td>케이블 재정리 작업 요청, 흡기구 차폐 여부 확인</td><td class="center">인프라운영팀</td><td class="center">당일 내</td></tr></tbody></table>
+
+  <h2>4. 특이사항 및 조치 계획</h2>
+  <div class="remark">(현장 기재란)</div>
+
+  <div class="sign">
+    <div>점검자 김현우 (인프라운영팀 주임)<small>(서명) ____________________</small></div>
+    <div>확인자 박정수 (인프라운영팀 팀장)<small>(서명) ____________________</small></div>
+    <div>승인자 이상민 (IT인프라실 실장)<small>(서명) ____________________</small></div>
+  </div>
+
+  <div class="disclaimer">
+    본 보고서는 현장 음성 점검 보고를 자동 전사(STT)·분류해 생성한 <b>초안</b>이며, 확인자 서명으로 확정됩니다.<br>
+    확인 시각은 점검 종료 시각(10:00)을 기준으로 각 항목의 보고 발화 위치를 환산한 추정값으로,
+    실제 발화 시각과 오차가 있을 수 있습니다.<br>
+    보고 수치(예: +2℃)는 센서 측정값이 아니라 점검자가 음성으로 보고한 값을 전사해 옮긴 것입니다.<br>
+    문서 생성 2026-11-23 14:15:29 · src/13_voice_report.py
+  </div>
+
+</div>
+</body>
+</html>

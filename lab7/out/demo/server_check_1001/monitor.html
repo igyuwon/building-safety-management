@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서버 모니터링 — 24시간 이상행동·이상소음 요약</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:Arial,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color:#ECEFF1; background:#111417; }
+
+.nav { height:52px; display:flex; align-items:center; gap:10px; padding:0 20px; background:#0B0E10;
+  border-bottom:1px solid #2E363C; }
+.nav .brand { margin-right:auto; color:#ECEFF1; font-size:16px; font-weight:700; text-decoration:none; }
+.nav .brand small { margin-left:10px; color:#78909C; font-size:13px; font-weight:400; }
+.nav .brand:hover small { color:#CFD8DC; }
+.nav-btn { display:inline-flex; align-items:center; height:34px; padding:0 20px; border:1px solid #37414A;
+  border-radius:17px; color:#B0BEC5; font-size:15px; font-weight:700; text-decoration:none;
+  transition:background .15s, color .15s, border-color .15s; }
+.nav-btn:hover { color:#fff; border-color:#78909C; }
+.nav-btn.monitor.active { background:#1565C0; border-color:#1565C0; color:#fff; }
+.nav-btn.voice.active { background:#00897B; border-color:#00897B; color:#fff; }
+
+.mon { max-width:1440px; margin:0 auto; padding:24px 32px 48px; }
+.mon-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:16px; }
+h1 { font-size:28px; margin:0 0 4px; }
+.sub { color:#90A4AE; font-size:16px; }
+.window { text-align:right; font-size:14px; color:#90A4AE; }
+.window b { display:block; font-size:18px; color:#ECEFF1; font-variant-numeric:tabular-nums; }
+
+.summary { margin-bottom:14px; padding:14px 18px; border-radius:8px; background:#1B2024; border:1px solid #2E363C; }
+.summary.found { background:#16263A; border-color:#2B4A72; }
+.summary b { display:block; font-size:20px; }
+.summary span { display:block; margin-top:4px; font-size:15px; color:#B0BEC5; }
+
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+.tile { background:#1B2024; border:1px solid #2E363C; border-top:4px solid #78909C; border-radius:8px; padding:12px 16px; }
+.tile.behavior { border-top-color:#7E57C2; } .tile.noise { border-top-color:#1E88E5; }
+.tile .tag { display:block; font-size:15px; font-weight:700; color:#CFD8DC; }
+.tile b { display:block; font-size:38px; line-height:1.25; }
+.tile.behavior b { color:#B39DDB; } .tile.noise b { color:#64B5F6; }
+.tile b small { font-size:15px; font-weight:400; color:#90A4AE; margin-left:6px; }
+.tile em { display:block; font-style:normal; font-size:14px; color:#90A4AE; }
+
+.panel { background:#1B2024; border:1px solid #2E363C; border-radius:8px; padding:16px 18px 14px; margin-bottom:14px; }
+.panel h2 { margin:0 0 12px; font-size:18px; }
+.panel h2 small { margin-left:8px; font-size:14px; font-weight:400; color:#90A4AE; }
+.tl-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.tl-label { flex:0 0 78px; font-size:15px; font-weight:700; color:#CFD8DC; }
+.tl-track { flex:1; position:relative; height:38px; border:1px solid #37414A; border-radius:4px;
+  background:#232A2F repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px),
+    #37414A calc(12.5% - 1px), #37414A 12.5%); }
+.tl-pin { position:absolute; top:4px; bottom:4px; display:flex; align-items:center; padding:0 13px; cursor:pointer;
+  border:0; border-radius:15px; color:#fff; font-size:14px; font-weight:700; font-family:inherit; white-space:nowrap; }
+.tl-pin:hover { filter:brightness(1.2); }
+.tl-pin.entry, .chip.entry { background:#7E57C2; }
+.tl-pin.noise, .chip.noise { background:#1E88E5; }
+.tl-axis { position:relative; height:20px; margin-left:90px; font-size:13px; color:#78909C; }
+.tl-axis span { position:absolute; top:0; font-variant-numeric:tabular-nums; }
+
+.watch-log { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.watch-group h3 { margin:0 0 8px; font-size:16px; color:#CFD8DC; }
+.watch-group h3 small { margin-left:8px; font-weight:400; color:#90A4AE; }
+.watch-card { display:flex; gap:16px; width:100%; padding:10px; margin-bottom:8px; text-align:left; cursor:pointer;
+  background:#232A2F; border:1px solid #37414A; border-radius:8px; color:inherit; font-family:inherit; }
+.watch-card:hover { border-color:#78909C; }
+.thumb { position:relative; flex:0 0 44%; aspect-ratio:16/9; border-radius:5px; overflow:hidden; background:#000; }
+.thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.thumb::after { content:"▶"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:30px; background:rgba(0,0,0,.28); }
+.watch-card-body { flex:1; min-width:0; font-size:15px; line-height:1.6; }
+.chip { display:inline-block; padding:1px 10px; border-radius:11px; color:#fff; font-size:13.5px; font-weight:700; }
+.watch-when { margin-left:8px; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+.watch-title { margin-top:4px; font-size:17px; font-weight:700; }
+.watch-meta { color:#90A4AE; font-size:13.5px; }
+.watch-action { margin-top:8px; padding-top:8px; border-top:1px solid #37414A; font-size:14px; color:#CFD8DC; }
+.watch-action i { display:block; font-style:normal; font-size:12.5px; color:#90A4AE; }
+.watch-empty { padding:18px 14px; border:1px dashed #37414A; border-radius:8px; color:#78909C; font-size:15px; }
+.watch-note { margin-top:8px; color:#78909C; font-size:13px; }
+
+.clip-modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none;
+  align-items:center; justify-content:center; z-index:1000; }
+.clip-modal-backdrop.open { display:flex; }
+.clip-modal { width:70vw; height:78vh; background:#111; border-radius:10px; overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,.5); display:flex; flex-direction:column; }
+.clip-modal-head { display:flex; align-items:center; justify-content:space-between; padding:10px 16px;
+  background:#1c1c1c; color:#ECEFF1; font-size:16px; flex:0 0 auto; }
+.clip-modal-head button { background:none; border:none; color:#ECEFF1; font-size:24px; cursor:pointer; line-height:1; }
+.clip-modal video { flex:1 1 auto; width:100%; min-height:0; background:#000; }
+@media (max-width:900px) { .tiles, .watch-log { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="nav"><a class="brand" href="index.html">서버실 모니터링 서비스<small>← 메인으로</small></a><a class="nav-btn monitor active" href="monitor.html">서버 모니터링</a><a class="nav-btn voice" href="voice.html">음성보고서</a></header>
+<main class="mon">
+  <div class="mon-head">
+    <div>
+      <h1>서버 모니터링</h1>
+      <div class="sub">24시간 영상·음향 감시 — 이상행동 · 이상소음 요약</div>
+    </div>
+    <div class="window">감시 구간<b id="watch-window"></b></div>
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="tiles">
+    <div class="tile total"><span class="tag">24시간 감지</span>
+      <b><span id="total-count">0</span><small>건</small></b>
+      <em id="total-sub"></em></div>
+    <div class="tile behavior"><span class="tag">이상행동 · 영상 감시</span>
+      <b><span id="video-count">0</span><small>건</small></b>
+      <em id="video-sub"></em></div>
+    <div class="tile noise"><span class="tag">이상소음 · 음향 감시</span>
+      <b><span id="audio-count">0</span><small>건</small></b>
+      <em id="audio-sub"></em></div>
+  </div>
+
+  <section class="panel">
+    <h2>24시간 시각표<small>표시를 누르면 그 시각의 확인 클립이 재생됩니다</small></h2>
+    <div class="tl-row"><span class="tl-label">영상 감시</span><div class="tl-track" id="video-track"></div></div>
+    <div class="tl-row"><span class="tl-label">음향 감시</span><div class="tl-track" id="audio-track"></div></div>
+    <div class="tl-axis" id="tl-axis"></div>
+  </section>
+
+  <section class="panel">
+    <h2>감지 요약</h2>
+    <div class="watch-log" id="watch-log"></div>
+    <div class="watch-note">표시가 없는 시간대는 '이상 없음'이 아니라 확보된 확인 클립이 없는 구간입니다.</div>
+  </section>
+</main>
+<div class="clip-modal-backdrop" id="clip-modal-backdrop">
+  <div class="clip-modal">
+    <div class="clip-modal-head">
+      <span id="clip-modal-title"></span>
+      <button id="clip-modal-close" aria-label="닫기">×</button>
+    </div>
+    <video id="clip-modal-video" controls autoplay></video>
+  </div>
+</div>
+<script>
+const DATA = {"window_label": "11/22 (일) 10:00 ~ 11/23 (월) 10:00", "start_hour": 10, "clips": [{"kind": "audio", "event": "noise", "label": "서버실 이상 소음 감지", "time_label": "17:00", "pct": 29.167, "src": "/data/raw/server_room_noise.mp4", "still": "/out/clips/server_room_noise.jpg", "length": 9.3, "text": "이상 소음", "cls": "noise", "action": "감지 시각 전후 장비 상태 확인, 소음 발생원(팬 · 전원 모듈) 점검", "when_label": "11/22 (일) 17:00"}, {"kind": "video", "event": "entry", "label": "서버실 출입 감지", "time_label": "19:00", "pct": 37.5, "src": "/data/raw/server_room_entry.mp4", "still": "/out/clips/server_room_entry.jpg", "length": 9.0, "text": "출입 감지", "cls": "entry", "action": "출입 대장 · 출입통제 기록과 대조해 인가 출입 여부 확인", "when_label": "11/22 (일) 19:00"}]};
+// 시각표와 감지 카드는 실시간으로 뭔가를 탐지해 채우는 게 아니다 — "지난 24시간"
+// 기준으로 확보해 둔 확인 클립만 그 시각 위치에 얹어 보여준다.
+const GROUPS = [
+  {kind: "video", title: "이상행동", watch: "영상 감시", track: "video-track"},
+  {kind: "audio", title: "이상소음", watch: "음향 감시", track: "audio-track"},
+];
+const clips = DATA.clips;   // 감지 시각순
+const byKind = kind => clips.filter(c => c.kind === kind);
+const $ = id => document.getElementById(id);
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+// 시각표 양 끝에 걸린 라벨이 막대 밖으로 삐져나가지 않게 정렬 기준을 바꾼다.
+const pinAnchor = pct => pct < 12 ? "translateX(0)" : pct > 88 ? "translateX(-100%)" : "translateX(-50%)";
+
+// ---- 머리말 · 요약 ----
+$("watch-window").textContent = DATA.window_label;
+const summary = $("summary");
+if (clips.length) {
+  summary.classList.add("found");
+  summary.appendChild(el("b", "",
+    `지난 24시간 이상행동 ${byKind("video").length}건 · 이상소음 ${byKind("audio").length}건 감지 — 확인 필요`));
+  summary.appendChild(el("span", "", clips.map(c => `${c.when_label} ${c.text}`).join("  /  ")));
+} else {
+  summary.appendChild(el("b", "", "지난 24시간 감시 구간에 확보된 감지 기록이 없습니다"));
+}
+$("total-count").textContent = clips.length;
+$("total-sub").textContent = `영상 ${byKind("video").length} · 음향 ${byKind("audio").length} · 지난 24시간`;
+for (const g of GROUPS) {
+  const list = byKind(g.kind);
+  $(g.kind + "-count").textContent = list.length;
+  $(g.kind + "-sub").textContent = list.length
+    ? `최근 ${list[list.length - 1].when_label} · ${list[list.length - 1].text}` : "확보된 기록 없음";
+}
+
+// ---- 확인 클립 팝업 ----
+const clipBackdrop = $("clip-modal-backdrop");
+const clipVideo = $("clip-modal-video");
+function openClip(clip) {
+  $("clip-modal-title").textContent = `${clip.when_label} · ${clip.label}`;
+  clipVideo.src = clip.src;
+  clipBackdrop.classList.add("open");
+  clipVideo.currentTime = 0;
+  clipVideo.play().catch(() => {});
+}
+function closeClip() {
+  clipBackdrop.classList.remove("open");
+  clipVideo.pause();
+  clipVideo.removeAttribute("src");
+  clipVideo.load();
+}
+$("clip-modal-close").addEventListener("click", closeClip);
+clipBackdrop.addEventListener("click", (e) => { if (e.target === clipBackdrop) closeClip(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeClip(); });
+
+// ---- 24시간 시각표 ----
+const axis = $("tl-axis");
+for (let n = 0; n <= 8; n++) {   // 3시간 간격 눈금
+  const tick = el("span", "", String((DATA.start_hour + 3 * n) % 24).padStart(2, "0") + ":00");
+  tick.style.left = n * 12.5 + "%";
+  tick.style.transform = pinAnchor(n * 12.5);
+  axis.appendChild(tick);
+}
+for (const g of GROUPS) {
+  for (const clip of byKind(g.kind)) {
+    const pin = el("button", "tl-pin " + clip.cls, `${clip.time_label} ${clip.text}`);
+    pin.style.left = clip.pct + "%";
+    pin.style.transform = pinAnchor(clip.pct);
+    pin.title = `${clip.when_label} ${clip.label} — 클릭하면 확인 클립 재생`;
+    pin.addEventListener("click", () => openClip(clip));
+    $(g.track).appendChild(pin);
+  }
+}
+
+// ---- 감지 요약: 이상행동(영상) / 이상소음(음향) 두 묶음 ----
+function clipCard(clip, group) {
+  const card = el("button", "watch-card");
+  const thumb = el("div", "thumb");
+  if (clip.still) {
+    const img = el("img");
+    img.src = clip.still;
+    img.alt = clip.label + " 감지 장면";
+    thumb.appendChild(img);
+  }
+  const body = el("div", "watch-card-body");
+  const head = el("div");
+  head.appendChild(el("span", "chip " + clip.cls, clip.text));
+  head.appendChild(el("span", "watch-when", clip.when_label));
+  body.appendChild(head);
+  body.appendChild(el("div", "watch-title", clip.label));
+  body.appendChild(el("div", "watch-meta",
+    group.watch + (clip.length ? ` · 클립 ${Math.round(clip.length)}초` : "")));
+  const action = el("div", "watch-action");
+  action.appendChild(el("i", "", "권고 조치"));
+  action.appendChild(document.createTextNode(clip.action));
+  body.appendChild(action);
+  card.appendChild(thumb);
+  card.appendChild(body);
+  card.addEventListener("click", () => openClip(clip));
+  return card;
+}
+for (const g of GROUPS) {
+  const list = byKind(g.kind);
+  const group = el("div", "watch-group");
+  const h3 = el("h3", "", `${g.title} · ${g.watch}`);
+  h3.appendChild(el("small", "", `${list.length}건`));
+  group.appendChild(h3);
+  if (list.length) list.forEach(clip => group.appendChild(clipCard(clip, g)));
+  else group.appendChild(el("div", "watch-empty", "확보된 확인 클립 없음"));
+  $("watch-log").appendChild(group);
+}
+</script>
+</body>
+</html>

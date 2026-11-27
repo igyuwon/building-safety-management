@@ -4,7 +4,7 @@
 10_live_report.py 는 "점검이 진행되는 모습"을 보여주는 화면이라 그대로는 보고
 문서가 되지 않는다 — 누가 언제 점검했고, 어떤 항목이 왜 이상이며, 누가 무엇을
 언제까지 조치해야 하는지가 없다. 이 단계는 같은 데이터(10단계가 만드는 payload)
-에서 결재란 · 점검 개요 · 조치 요청 · 서명란을 갖춘 A4 보고서를 만든다.
+에서 결재란 · 영상·음향 감시 · 조치 요청 · 서명란을 갖춘 A4 보고서를 만든다.
 
 보고서는 세 축을 같은 비중으로 다룬다 — ① 음성 점검 보고(STT 로 채운 점검표),
 ② 24시간 영상·음향 감시(전날 10:00 ~ 당일 10:00 시각표와 감지 장면),
@@ -225,9 +225,9 @@ def render_html(payload: dict, meta: dict, assets: dict = None) -> str:
         for n in range(9))
     timeline = f"""<div class="tl">
     <div class="tl-cap">감시 구간 <b>{window_label}</b> · 24시간</div>
-    <div class="tl-row"><span class="tl-label">영상 감시</span><div class="tl-track">{pins("video")}</div></div>
-    <div class="tl-row"><span class="tl-label">음향 감시</span><div class="tl-track">{pins("audio")}</div></div>
-    <div class="tl-row"><span class="tl-label">음성 점검</span><div class="tl-track">
+    <div class="tl-row"><span class="tl-label"><em class="tl-cat cctv">CCTV 점검</em>영상 감시</span><div class="tl-track">{pins("video")}</div></div>
+    <div class="tl-row"><span class="tl-label"><em class="tl-cat cctv">CCTV 점검</em>음향 감시</span><div class="tl-track">{pins("audio")}</div></div>
+    <div class="tl-row"><span class="tl-label"><em class="tl-cat admin">관리자 점검</em>음성 점검</span><div class="tl-track">
       <div class="tl-pin inspect" style="left:100%;transform:translateX(-100%)">{window_end:%H:%M} 순회 점검</div></div></div>
     <div class="tl-axis">{ticks}</div>
   </div>"""
@@ -266,7 +266,7 @@ def render_html(payload: dict, meta: dict, assets: dict = None) -> str:
         f'<th style="width:62px">확인자</th></tr></thead>'
         f'<tbody>{entry_rows}</tbody></table>'
         f'<div class="note">인가 여부 · 확인자는 출입 대장과 대조한 뒤 현장에서 기재합니다. '
-        f'감지 장면은 3항의 확인 클립을 참조하십시오.</div>'
+        f'감지 장면은 1항의 확인 클립을 참조하십시오.</div>'
         if entry_rows else
         '<p class="none">지난 24시간 감시 구간에 기록된 출입 감지가 없습니다.</p>')
 
@@ -411,7 +411,11 @@ h1 {{ font-size:26px; margin:4px 0 6px; letter-spacing:-.02em; }}
 .tl-cap {{ font-size:12px; color:#546E7A; margin-bottom:8px; }}
 .tl-cap b {{ color:#263238; }}
 .tl-row {{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }}
-.tl-label {{ flex:0 0 58px; font-size:12px; font-weight:700; color:#37474F; }}
+.tl-label {{ flex:0 0 150px; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#37474F; }}
+.tl-cat {{ flex:0 0 auto; display:inline-block; padding:1px 7px; border-radius:4px; font-style:normal; font-size:10.5px;
+  font-weight:800; letter-spacing:.02em; color:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }}
+.tl-cat.cctv {{ background:#1565C0; }}
+.tl-cat.admin {{ background:#00897B; }}
 .tl-track {{ flex:1; position:relative; height:28px; border:1px solid #CFD8DC; border-radius:4px;
   background:#fff repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px),
     #E3E7E9 calc(12.5% - 1px), #E3E7E9 12.5%); }}
@@ -420,7 +424,7 @@ h1 {{ font-size:26px; margin:4px 0 6px; letter-spacing:-.02em; }}
 .tl-pin.entry, .chip.entry {{ background:#5E35B1; }}
 .tl-pin.noise, .chip.noise {{ background:#1565C0; }}
 .tl-pin.inspect {{ background:#00897B; }}
-.tl-axis {{ position:relative; height:16px; margin-left:68px; font-size:10.5px; color:#90A4AE; }}
+.tl-axis {{ position:relative; height:16px; margin-left:160px; font-size:10.5px; color:#90A4AE; }}
 .tl-axis span {{ position:absolute; top:0; font-variant-numeric:tabular-nums; }}
 
 .clips {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }}
@@ -524,18 +528,9 @@ td.measure {{ text-align:center; font-weight:700; color:#37474F; font-variant-nu
 
   {pillars}
 
-  <h2>1. 점검 개요</h2>
-  <table class="grid">
-    <tr><th>점검 일시</th><td>{window_end:%Y-%m-%d} ({weekday}) {window_end:%H:%M}</td>
-        <th>점검 구분</th><td>{esc(meta['inspection_type'])}</td></tr>
-    <tr><th>점검 장소</th><td>{esc(meta['site'])}</td>
-        <th>점검 범위</th><td>{len(payload['zones'])}개 구역 × {len(payload['items'])}개 항목 = 총 {total}개</td></tr>
-    <tr><th>점검자</th><td>{esc(meta['inspector'])}</td>
-        <th>확인자</th><td>{esc(meta['reviewer'])}</td></tr>
-    <tr><th>점검 방법</th><td colspan="3">{esc(meta['method'])}</td></tr>
-    <tr><th>감시 범위</th><td colspan="3">{esc(meta['surveillance'])} · {window_label}</td></tr>
-    <tr><th>차기 점검</th><td colspan="3">{(window_end + timedelta(days=1)):%Y-%m-%d %H:%M} (일일 정기)</td></tr>
-  </table>
+  <h2>1. 24시간 영상·음향 감시</h2>
+  {timeline}
+  {clip_block}
 
   <h2>2. 점검 결과 요약</h2>
   <div class="summary">{summary_cards}</div>
@@ -544,14 +539,10 @@ td.measure {{ text-align:center; font-weight:700; color:#37474F; font-variant-nu
   </div>
   {watch_verdict}
 
-  <h2>3. 24시간 영상·음향 감시</h2>
-  {timeline}
-  {clip_block}
-
-  <h2>4. 출입 감지 기록</h2>
+  <h2>3. 출입 감지 기록</h2>
   {entry_table}
 
-  <h2>5. 음성 점검 세부 결과</h2>
+  <h2>4. 음성 점검 세부 결과</h2>
   {measure_block}
   <table class="grid">
     <thead><tr><th style="width:74px">구역</th><th style="width:96px">점검 항목</th>
@@ -559,10 +550,10 @@ td.measure {{ text-align:center; font-weight:700; color:#37474F; font-variant-nu
     <tbody>{''.join(detail_rows)}</tbody>
   </table>
 
-  <h2>6. 조치 요청 사항</h2>
+  <h2>5. 조치 요청 사항</h2>
   {action_table}
 
-  <h2>7. 특이사항 및 조치 계획</h2>
+  <h2>6. 특이사항 및 조치 계획</h2>
   <div class="remark">(현장 기재란)</div>
 
   <div class="sign">
