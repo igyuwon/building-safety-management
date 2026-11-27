@@ -225,6 +225,10 @@ async function loadDetectionEvents() {
           labelKo: LABEL_KO[e.label] || e.label,
           confidence: e.confidence,
           bbox: e.bbox, // [x1, y1, x2, y2] in the source video's native pixel coordinates
+          // 물체가 움직이는 경우의 키프레임 [[t, x1, y1, x2, y2], ...] (같은 좌표계).
+          // 뷰어가 시각에 맞춰 보간하고, 마지막 키프레임 뒤로는 그 자리에 고정한다.
+          // 없으면 bbox 하나를 끝까지 쓴다.
+          track: Array.isArray(e.track) && e.track.length ? e.track : null,
         };
       });
     } else if (camera.issue) {

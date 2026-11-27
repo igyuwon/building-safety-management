@@ -75,6 +75,24 @@
     return event.bboxUntil == null || t < event.bboxUntil;
   }
 
+  // 시각 t에 그릴 bbox. track(키프레임)이 있으면 앞뒤 키프레임 사이를 선형
+  // 보간하고, 첫 키프레임 전이나 마지막 키프레임 뒤에는 양 끝 값을 그대로
+  // 쓴다 — 바닥에 떨어진 병이 굴러가다 멈추는 경우처럼 물체가 움직여도
+  // 박스가 따라가게 한다. track이 없으면 고정 bbox.
+  function bboxAt(event, t) {
+    const track = event.track;
+    if (!track) return event.bbox;
+    if (t <= track[0][0]) return track[0].slice(1);
+    const last = track[track.length - 1];
+    if (t >= last[0]) return last.slice(1);
+    let i = 1;
+    while (track[i][0] < t) i++;
+    const [t0, ...a] = track[i - 1];
+    const [t1, ...b] = track[i];
+    const r = (t - t0) / (t1 - t0);
+    return a.map((v, k) => v + (b[k] - v) * r);
+  }
+
   function applyRect(el, rect) {
     el.style.left = `${rect.left}px`;
     el.style.top = `${rect.top}px`;
@@ -183,7 +201,7 @@
           applyRect(bboxEl, computeBboxRect(
             cell.clientWidth, cell.clientHeight,
             camera.nativeWidth, camera.nativeHeight,
-            pendingEvent.bbox, 'cover',
+            bboxAt(pendingEvent, t), 'cover',
           ));
           bboxEl.classList.add('visible');
         } else {
@@ -231,7 +249,7 @@
     applyRect(bboxEl, computeBboxRect(
       modalVideoPane.clientWidth, modalVideoPane.clientHeight,
       currentModalCamera.nativeWidth, currentModalCamera.nativeHeight,
-      currentModalEvent.bbox, 'contain',
+      bboxAt(currentModalEvent, modalVideo.currentTime), 'contain',
     ));
     bboxEl.classList.add('visible');
   }
@@ -354,26 +372,53 @@
   });
 
   window.addEventListener('resize', () => {
-    for (const [cameraId, { cell, bboxEl }] of trackedCells) {
+    for (const [cameraId, { cell, video, bboxEl }] of trackedCells) {
       const event = activeEventByCamera.get(cameraId);
       const camera = CAMERAS[cameraId];
       if (event && event.bbox && bboxEl.classList.contains('visible')) {
         applyRect(bboxEl, computeBboxRect(
           cell.clientWidth, cell.clientHeight,
           camera.nativeWidth, camera.nativeHeight,
-          event.bbox, 'cover',
+          bboxAt(event, video.currentTime), 'cover',
         ));
       }
     }
     if (!modal.classList.contains('hidden')) updateModalBbox();
   });
 
+  // track이 있는 이벤트는 timeupdate(초당 4번쯤)만으로는 박스가 툭툭 끊겨
+  // 움직이므로, 물체가 아직 움직이는 동안(마지막 키프레임 전)에는 매 화면
+  // 프레임마다 위치를 다시 잡는다. 멈춘 뒤에는 timeupdate 경로로 충분하다.
+  function stillMoving(event, t) {
+    return event && event.track && t < event.track[event.track.length - 1][0];
+  }
+  function refreshTrackedBoxes() {
+    for (const [cameraId, { cell, video, bboxEl }] of trackedCells) {
+      const event = activeEventByCamera.get(cameraId);
+      if (video.paused || !bboxEl.classList.contains('visible')) continue;
+      if (!stillMoving(event, video.currentTime)) continue;
+      const camera = CAMERAS[cameraId];
+      applyRect(bboxEl, computeBboxRect(
+        cell.clientWidth, cell.clientHeight,
+        camera.nativeWidth, camera.nativeHeight,
+        bboxAt(event, video.currentTime), 'cover',
+      ));
+    }
+    if (!modal.classList.contains('hidden') && !modalVideo.paused
+        && stillMoving(currentModalEvent, modalVideo.currentTime)) {
+      updateModalBbox();
+    }
+    requestAnimationFrame(refreshTrackedBoxes);
+  }
+  // test_alerts.js의 가짜 DOM에는 requestAnimationFrame이 없다.
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(refreshTrackedBoxes);
+
   // Keep the hint honest when RE_ALERT_MS is shortened via ?realert=<초>.
   const resolveHint = document.querySelector('.resolve-hint');
   const reAlertMinutes = RE_ALERT_MS / 60000;
   resolveHint.textContent = reAlertMinutes >= 1
-    ? `조치완료 후에도 동일 상황이 ${reAlertMinutes}분 이상 지속되면 다시 알림이 발생합니다.`
-    : `조치완료 후에도 동일 상황이 ${RE_ALERT_MS / 1000}초 이상 지속되면 다시 알림이 발생합니다.`;
+    ? `현장출동요망 후에도 동일 상황이 ${reAlertMinutes}분 이상 지속되면 다시 알림이 발생합니다.`
+    : `현장출동요망 후에도 동일 상황이 ${RE_ALERT_MS / 1000}초 이상 지속되면 다시 알림이 발생합니다.`;
 
   const modalBboxEl = document.createElement('div');
   modalBboxEl.className = 'bbox-box modal-bbox';
